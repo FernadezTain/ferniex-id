@@ -84,6 +84,8 @@ body{
 .submit-btn:hover{opacity:.92;}
 .submit-btn:active{transform:scale(.98);}
 .submit-btn:disabled{opacity:.55;cursor:default;transform:none;}
+.legal-consent{margin:.75rem 0 0;color:var(--muted);font-size:.72rem;line-height:1.55;text-align:center;}
+.legal-consent a{color:var(--ink);font-weight:600;text-underline-offset:2px;}
 .switch-row{text-align:center;margin-top:1.6rem;font-size:.86rem;color:var(--muted);}
 .switch-link{color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;}
 .switch-link:hover{text-decoration:underline;}
@@ -1376,6 +1378,8 @@ body:hover::-webkit-scrollbar-thumb{
 .api-tester-field{display:flex;flex-direction:column;gap:.42rem;margin-bottom:.8rem;}
 .api-tester-field label{color:var(--muted);font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
 .api-tester-auth-submit{width:100%;margin-top:.2rem;}
+.api-tester-legal{margin:.75rem 0 0;color:var(--muted);font-size:.72rem;line-height:1.55;text-align:center;}
+.api-tester-legal a{color:var(--ink);font-weight:650;text-underline-offset:2px;}
 .api-tester-twofa{padding:1rem;border:1px solid color-mix(in srgb,var(--amber) 25%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--amber) 8%,var(--card));}
 .api-tester-twofa h3{margin:0 0 .4rem;font-size:.95rem;}
 .api-tester-twofa p{margin:0 0 .85rem;color:var(--muted);font-size:.75rem;line-height:1.5;}
@@ -1908,6 +1912,7 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
         </div>
 
         <div class="form-msg" id="regMsg"></div>
+        <p class="legal-consent">Создавая аккаунт, вы принимаете <a href="/terms.html" target="_blank" rel="noopener noreferrer">Условия использования</a> и подтверждаете, что ознакомились с <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a>.</p>
         <button class="submit-btn" id="regSubmit">Создать аккаунт →</button>
         <div class="switch-row">Уже есть аккаунт? <a class="switch-link" id="go-login">Войти</a></div>
       </div>
@@ -2461,7 +2466,9 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
     <div class="links">
       <a href="https://fernie-x.vercel.app/offer.html" target="_blank" rel="noopener noreferrer">Публичная оферта</a>
       <span class="dot">·</span>
-      <a href="https://fernie-x.vercel.app/privacy.html" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+      <a href="/terms.html">Условия использования</a>
+      <span class="dot">·</span>
+      <a href="/privacy.html">Политика конфиденциальности</a>
       <span class="dot">·</span>
       <a href="mailto:ferniexid@gmail.com">ferniexid@gmail.com</a>
     </div>
@@ -3942,7 +3949,7 @@ function openExchangeTrade(side){
     <div style="color:var(--muted);font-size:.84rem;line-height:1.55;margin-bottom:1rem;">Курс: 1 FC = ${Number(exchangeMarketData.rate).toLocaleString('ru-RU')} ферников · комиссия ${String(exchangeMarketData.fee_percent).replace('.', ',')}%</div>
     <label class="field-label" for="exchangeTradeAmount">Количество FC</label>
     <div class="exchange-trade-input-wrap">
-      <input class="field-input exchange-trade-input" id="exchangeTradeAmount" type="number" min="1" max="1000000000" step="1" value="1" inputmode="numeric">
+      <input class="field-input exchange-trade-input" id="exchangeTradeAmount" type="number" min="1" max="10000" step="1" value="1" inputmode="numeric">
       <span class="exchange-trade-unit">FC</span>
     </div>
     <div class="exchange-trade-preview" id="exchangeTradePreview"></div>
@@ -3965,6 +3972,10 @@ function updateExchangeTradePreview(side){
     preview.textContent = 'Введите целое количество FC больше нуля.';
     return;
   }
+  if(amount > 10_000){
+    preview.textContent = 'За одну сделку можно купить или продать не более 10 000 FC.';
+    return;
+  }
   const fcReserve = BigInt(exchangeMarketData.fc_reserve || 0);
   const fernikReserve = BigInt(exchangeMarketData.fernik_reserve || 0);
   const fcAmount = BigInt(amount);
@@ -3979,7 +3990,7 @@ function updateExchangeTradePreview(side){
   const nextFernikReserve = side === 'buy' ? fernikReserve + gross : fernikReserve - gross;
   const nextRate = (nextFernikReserve + nextFcReserve / 2n) / nextFcReserve;
   const currentRate = BigInt(exchangeMarketData.rate || 0);
-  if ((nextRate > currentRate ? nextRate - currentRate : currentRate - nextRate) * 10000n > currentRate * 1000n) {
+  if ((nextRate > currentRate ? nextRate - currentRate : currentRate - nextRate) * 10000n > currentRate * 100n) {
     preview.textContent = 'Сделка слишком сильно изменит курс. Уменьшите количество FC.';
     return;
   }
@@ -3990,10 +4001,10 @@ function updateExchangeTradePreview(side){
 
 async function submitExchangeTrade(side){
   const amount = Number($('exchangeTradeAmount')?.value);
-  if(!Number.isSafeInteger(amount) || amount <= 0 || amount > 1_000_000_000){
+  if(!Number.isSafeInteger(amount) || amount <= 0 || amount > 10_000){
     const input = $('exchangeTradeAmount');
     const preview = $('exchangeTradePreview');
-    if(preview) preview.innerHTML = '<span style="color:var(--red);font-weight:700;">Введите целое количество FC от 1 до 1 000 000 000.</span>';
+    if(preview) preview.innerHTML = '<span style="color:var(--red);font-weight:700;">Введите целое количество FC от 1 до 10 000.</span>';
     input?.focus();
     return;
   }
@@ -7513,6 +7524,9 @@ function renderApiKeyTester(){
   }
 
   body.innerHTML = content;
+  if (state.authTab === 'register') {
+    $('apiTesterAuthSubmit')?.insertAdjacentHTML('beforebegin', '<p class="api-tester-legal">Создавая аккаунт, вы принимаете <a href="/terms.html" target="_blank" rel="noopener noreferrer">Условия использования</a> и подтверждаете, что ознакомились с <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a>.</p>');
+  }
   body.querySelectorAll('[data-auth-tab]').forEach(button => button.onclick = () => {
     state.authTab = button.dataset.authTab;
     state.error = '';
