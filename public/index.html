@@ -2500,6 +2500,7 @@ let pendingLoginChallenge = null;
 
 let currentUser = null; // {id, username, role, telegramLinked, telegram_id, avatar_url, banner_url, theme}
 let exchangeMarketData = null;
+let exchangeTradeLimit = 10_000;
 let recentTradesLoading = false;
 let exchangeChartVisibleCandles = null;
 let exchangeChartScrollRatio = 1;
@@ -3901,7 +3902,7 @@ async function loadExchangeMarket(refresh = false, redraw = false){
   }
 }
 
-function openExchangeTrade(side){
+async function openExchangeTrade(side){
   if(!currentUser?.telegramLinked){
     showToastSafe('Для торговли сначала привяжите Telegram');
     return;
@@ -3910,13 +3911,21 @@ function openExchangeTrade(side){
     showToastSafe('Сначала загрузите актуальный курс');
     return;
   }
+  exchangeTradeLimit = 10_000;
+  const telegramId = currentUser.telegram_id || currentUser.id;
+  try{
+    const statusRes = await fetch(`${API}/api/subscriptions/status/${encodeURIComponent(telegramId)}`);
+    const status = await statusRes.json();
+    if(statusRes.ok && status.success) exchangeTradeLimit = status.pro ? 1_000_000 : status.plus ? 100_000 : 10_000;
+  }catch(error){ console.warn('subscription lookup for exchange limit failed', error); }
+  const tradeLimitText = exchangeTradeLimit.toLocaleString('ru-RU');
   const title = side === 'buy' ? 'Купить FernieCoins' : 'Продать FernieCoins';
   openModal(`
     <div class="modal-title" style="color:${side === 'buy' ? '#15945d' : '#d94352'};">${title}</div>
-    <div style="color:var(--muted);font-size:.84rem;line-height:1.55;margin-bottom:1rem;">Курс: 1 FC = ${Number(exchangeMarketData.rate).toLocaleString('ru-RU')} ферников · комиссия ${String(exchangeMarketData.fee_percent).replace('.', ',')}%</div>
+    <div style="color:var(--muted);font-size:.84rem;line-height:1.55;margin-bottom:1rem;">Курс: 1 FC = ${Number(exchangeMarketData.rate).toLocaleString('ru-RU')} ферников · комиссия ${String(exchangeMarketData.fee_percent).replace('.', ',')}%<br>\u041b\u0438\u043c\u0438\u0442 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438: ${tradeLimitText} FC</div>
     <label class="field-label" for="exchangeTradeAmount">Количество FC</label>
     <div class="exchange-trade-input-wrap">
-      <input class="field-input exchange-trade-input" id="exchangeTradeAmount" type="number" min="1" max="10000" step="1" value="1" inputmode="numeric">
+      <input class="field-input exchange-trade-input" id="exchangeTradeAmount" type="number" min="1" max="${exchangeTradeLimit}" step="1" value="1" inputmode="numeric">
       <span class="exchange-trade-unit">FC</span>
     </div>
     <div class="exchange-trade-preview" id="exchangeTradePreview"></div>
@@ -3939,8 +3948,8 @@ function updateExchangeTradePreview(side){
     preview.textContent = 'Введите целое количество FC больше нуля.';
     return;
   }
-  if(amount > 10_000){
-    preview.textContent = 'За одну сделку можно купить или продать не более 10 000 FC.';
+  if(amount > exchangeTradeLimit){
+    preview.textContent = `\u041b\u0438\u043c\u0438\u0442 \u0432\u0430\u0448\u0435\u0439 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438 \u2014 ${exchangeTradeLimit.toLocaleString('ru-RU')} FC \u0437\u0430 \u0441\u0434\u0435\u043b\u043a\u0443.`;
     return;
   }
   const fcReserve = BigInt(exchangeMarketData.fc_reserve || 0);
@@ -3957,7 +3966,7 @@ function updateExchangeTradePreview(side){
   const nextFernikReserve = side === 'buy' ? fernikReserve + gross : fernikReserve - gross;
   const nextRate = (nextFernikReserve + nextFcReserve / 2n) / nextFcReserve;
   const currentRate = BigInt(exchangeMarketData.rate || 0);
-  if ((nextRate > currentRate ? nextRate - currentRate : currentRate - nextRate) * 10000n > currentRate * 100n) {
+  if ((nextRate > currentRate ? nextRate - currentRate : currentRate - nextRate) * 10000n > currentRate * 250n) {
     preview.textContent = 'Сделка слишком сильно изменит курс. Уменьшите количество FC.';
     return;
   }
@@ -3968,10 +3977,10 @@ function updateExchangeTradePreview(side){
 
 async function submitExchangeTrade(side){
   const amount = Number($('exchangeTradeAmount')?.value);
-  if(!Number.isSafeInteger(amount) || amount <= 0 || amount > 10_000){
+  if(!Number.isSafeInteger(amount) || amount <= 0 || amount > exchangeTradeLimit){
     const input = $('exchangeTradeAmount');
     const preview = $('exchangeTradePreview');
-    if(preview) preview.innerHTML = '<span style="color:var(--red);font-weight:700;">Введите целое количество FC от 1 до 10 000.</span>';
+    if(preview) preview.innerHTML = `<span style="color:var(--red);font-weight:700;">\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e FC \u043e\u0442 1 \u0434\u043e ${exchangeTradeLimit.toLocaleString('ru-RU')}.</span>`;
     input?.focus();
     return;
   }
