@@ -83,7 +83,7 @@ const SB_URL    = process.env.SUPABASE_URL;
 const SB_KEY    = process.env.SUPABASE_KEY;
 const SB_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || SB_KEY;
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const BOT_URL   = process.env.BOT_URL || 'https://a37690-25aa.j.d-f.pw';
+const BOT_URL   = String(process.env.BOT_URL || '').trim().replace(/\/+$/, '');
 const FERNIE_SERVER_KEY = process.env.FERNIE_SERVER_KEY || '';
 
 const sbHeaders = {
@@ -94,15 +94,39 @@ const sbHeaders = {
 
 app.use('/api', apiKeyAuditMiddleware);
 
+function botApiUrl(path) {
+  if (!BOT_URL) throw new Error('BOT_URL не настроен: укажите публичный HTTPS-адрес VPS');
+  return new URL(path, `${BOT_URL}/`).toString();
+}
+
+function botRequestOptions(options = {}) {
+  if (!FERNIE_SERVER_KEY) throw new Error('FERNIE_SERVER_KEY не настроен');
+  return {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      'X-Fernie-Server-Key': FERNIE_SERVER_KEY
+    }
+  };
+}
+
+async function botFetch(path, options = {}) {
+  return fetch(botApiUrl(path), botRequestOptions(options));
+}
+
 // ====== Хелпер: notifyBot с retry ======
 async function notifyBot(url, body, retries = 2, headers = {}) {
   for (let i = 0; i <= retries; i++) {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 5000);
+      const requestHeaders = { "Content-Type": "application/json", ...headers };
+      if (BOT_URL && new URL(url).origin === new URL(BOT_URL).origin) {
+        Object.assign(requestHeaders, botRequestOptions().headers);
+      }
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...headers },
+        headers: requestHeaders,
         body: JSON.stringify(body),
         signal: controller.signal
       });
@@ -434,7 +458,7 @@ async function resolveTelegramId(userId) {
 }
 
 async function fetchBotJson(url, init) {
-  const res = await fetch(url, init);
+  const res = await fetch(url, botRequestOptions(init));
   const text = await res.text();
   if (!text) return { success: false, error: 'Пустой ответ сервиса оператора' };
   try {
@@ -465,16 +489,12 @@ async function fetchBotJson(url, init) {
 }
 
 async function exchangeBotRequest(path, method = 'GET', body) {
-  if (!FERNIE_SERVER_KEY) return { status: 503, data: { success: false, error: 'Интеграция с ботом не настроена' } };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(`${BOT_URL}${path}`, {
+    const response = await botFetch(path, {
       method,
-      headers: {
-        'X-Fernie-Server-Key': FERNIE_SERVER_KEY,
-        ...(body ? { 'Content-Type': 'application/json' } : {})
-      },
+      headers: body ? { 'Content-Type': 'application/json' } : {},
       ...(body ? { body: JSON.stringify(body) } : {}),
       signal: controller.signal
     });
@@ -487,6 +507,21 @@ async function exchangeBotRequest(path, method = 'GET', body) {
     clearTimeout(timeout);
   }
 }
+
+app.get('/api/bot-health', async (_req, res) => {
+  try {
+    const response = await botFetch('/api/health', { signal: AbortSignal.timeout(5000) });
+    const data = await response.json();
+    return res.status(response.ok ? 200 : 502).json({ success: response.ok, bot: data });
+  } catch (error) {
+    return res.status(503).json({
+      success: false,
+      error: error.name === 'AbortError' || error.name === 'TimeoutError'
+        ? 'Таймаут подключения к VPS-боту'
+        : error.message
+    });
+  }
+});
 
 // ====== Регистрация ======
 app.post("/api/register", async (req, res) => {
@@ -1226,7 +1261,7 @@ app.get("/api/seeds/:userId", async (req, res) => {
       return res.json({ success: false, seeds: 0, error: "Telegram не привязан" });
     const telegram_id = users[0].telegram_id;
     console.log('fetching seeds for telegram_id:', telegram_id);
-    const botRes = await fetch(`${BOT_URL}/api/seeds?telegram_id=${telegram_id}`);
+    const botRes = await botFetch(`/api/seeds?telegram_id=${encodeURIComponent(telegram_id)}`);
     const botData = await botRes.json();
     console.log('botData:', JSON.stringify(botData));
     res.json({ success: true, seeds: Number(botData.seeds) || 0 });
@@ -1260,7 +1295,7 @@ app.post("/api/cases/buy", async (req, res) => {
     // Списываем семена через бота ТОЛЬКО если skipPayment не выставлен
     // (skipPayment=true — клиент уже списал через FernieID SDK /api/edit/balance)
     if (!skipPayment) {
-      const spendRes = await fetch(`${BOT_URL}/api/seeds/spend`, {
+      const spendRes = await botFetch('/api/seeds/spend', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ telegram_id, amount: total })
@@ -1478,7 +1513,7 @@ app.get("/api/device/:userId", async (req, res) => {
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: "Telegram не привязан" });
 
-    const r = await fetch(`${BOT_URL}/api/device?telegram_id=${telegramId}`);
+    const r = await botFetch(`/api/device?telegram_id=${encodeURIComponent(telegramId)}`);
     const data = await r.json();
     res.json(data);
   } catch (e) {
@@ -1839,7 +1874,7 @@ app.get('/api/fernieplus/pro/:userId', async (req, res) => {
     const users = await userRes.json();
     if (!users.length || !users[0].telegram_id)
       return res.json({ success: false, error: 'Telegram не привязан', active: false });
-    const botRes = await fetch(`${BOT_URL}/api/fernieplus/pro/status?telegram_id=${users[0].telegram_id}`);
+    const botRes = await botFetch(`/api/fernieplus/pro/status?telegram_id=${encodeURIComponent(users[0].telegram_id)}`);
     const data = await botRes.json();
     res.json({ success: true, active: !!data.active, plan: data.plan || null });
   } catch (e) {
@@ -1855,7 +1890,7 @@ app.get('/api/fernieplus/:userId', async (req, res) => {
     console.log('[backgrounds/set] userId:', userId, 'telegram_id:', users[0]?.telegram_id);
     if (!users.length || !users[0].telegram_id)
       return res.json({ success: false, error: 'Telegram не привязан' });
-    const botRes = await fetch(`${BOT_URL}/api/fernieplus/status?telegram_id=${users[0].telegram_id}`);
+    const botRes = await botFetch(`/api/fernieplus/status?telegram_id=${encodeURIComponent(users[0].telegram_id)}`);
     const data = await botRes.json();
     res.json({ success: true, ...data });
   } catch (e) {
@@ -2057,8 +2092,8 @@ app.delete('/api/admin/backgrounds/:id', async (req, res) => {
     if(!deleteRes.ok) throw new Error('Не удалось удалить фон');
 
     const telegramIds = [...new Set(activeUsers.map(user => user.telegram_id).filter(Boolean).map(String))];
-    const botClears = await Promise.allSettled(telegramIds.map(telegramId => fetch(`${BOT_URL}/api/fernieplus/background/remove`, {
-      method:'POST', headers:{ 'Content-Type':'application/json', 'X-Fernie-Server-Key':FERNIE_SERVER_KEY },
+    const botClears = await Promise.allSettled(telegramIds.map(telegramId => botFetch('/api/fernieplus/background/remove', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
       body:JSON.stringify({ telegram_id:telegramId })
     })));
     botClears.forEach(result => {
@@ -2148,7 +2183,7 @@ app.get('/api/bank-info', async (req, res) => {
 // ── Баланс административной казны (через бота) ──────────────────
 app.get('/api/treasury-balance', async (req, res) => {
   try {
-    const r = await fetch(`${BOT_URL}/api/treasury/balance`);
+    const r = await botFetch('/api/treasury/balance');
     if (!r.ok) throw new Error('Bot unreachable');
     const d = await r.json();
     res.json({ success: true, balance: d.balance ?? 0 });
@@ -2260,7 +2295,7 @@ app.post('/api/rob-bank', async (req, res) => {
     // 3. Получаем баланс казны через бота
     let treasuryBalance = 0;
     try {
-      const tbRes = await fetch(`${BOT_URL}/api/treasury/balance`);
+      const tbRes = await botFetch('/api/treasury/balance');
       const tbData = await tbRes.json();
       treasuryBalance = Number(tbData.balance) || 0;
     } catch (e) {
@@ -2337,7 +2372,7 @@ app.get('/api/bank/balance', async (req, res) => {
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
 
-    const r = await fetch(`${BOT_URL}/api/bank/info?telegram_id=${telegramId}`);
+    const r = await botFetch(`/api/bank/info?telegram_id=${encodeURIComponent(telegramId)}`);
     if (!r.ok) throw new Error('Bot unreachable');
     const d = await r.json();
     res.json(d);
@@ -2430,7 +2465,7 @@ app.get('/api/bank/history', async (req, res) => {
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
 
-    const r = await fetch(`${BOT_URL}/api/bank/history?telegram_id=${telegramId}`);
+    const r = await botFetch(`/api/bank/history?telegram_id=${encodeURIComponent(telegramId)}`);
     if (!r.ok) throw new Error('Bot unreachable');
     res.json(await r.json());
   } catch (e) {
@@ -2569,7 +2604,7 @@ app.get('/api/user-cards', async (req, res) => {
       return res.json({ success: false, cards: [], error: 'Telegram не привязан' });
 
     const telegram_id = users[0].telegram_id;
-    const botRes = await fetch(`${BOT_URL}/api/cards?telegram_id=${telegram_id}&user_id=${userId}`);
+    const botRes = await botFetch(`/api/cards?telegram_id=${encodeURIComponent(telegram_id)}&user_id=${encodeURIComponent(userId)}`);
     const botData = await botRes.json();
     res.json({ success: true, cards: botData.cards || [] });
   } catch (e) {
@@ -3066,7 +3101,7 @@ app.get('/api/card-market/state/:userId', async (req, res) => {
   try {
     const telegramId = await resolveTelegramId(req.params.userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
-    const r = await fetch(`${BOT_URL}/api/market/state?telegram_id=${telegramId}`);
+    const r = await botFetch(`/api/market/state?telegram_id=${encodeURIComponent(telegramId)}`);
     const data = await r.json();
     res.json(data);
   } catch (e) {
@@ -3083,7 +3118,7 @@ app.post('/api/card-market/sell', async (req, res) => {
       return res.json({ success: false, error: 'Недопустимая цена (1 – 50 000 000 DC)' });
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
-    const r = await fetch(`${BOT_URL}/api/market/sell`, {
+    const r = await botFetch('/api/market/sell', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, fernie_user_id: userId, card_id: cardId, price: parsedPrice })
@@ -3100,7 +3135,7 @@ app.post('/api/card-market/buy', async (req, res) => {
     const { userId, listingId } = req.body;
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
-    const r = await fetch(`${BOT_URL}/api/market/buy`, {
+    const r = await botFetch('/api/market/buy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, listing_id: listingId })
@@ -3117,7 +3152,7 @@ app.post('/api/card-market/order', async (req, res) => {
     const { userId, catalogCardId, maxPrice } = req.body;
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
-    const r = await fetch(`${BOT_URL}/api/market/order`, {
+    const r = await botFetch('/api/market/order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, catalog_card_id: catalogCardId, max_price: maxPrice })
@@ -3134,7 +3169,7 @@ app.post('/api/card-market/cancel-listing', async (req, res) => {
     const { userId, listingId } = req.body;
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
-    const r = await fetch(`${BOT_URL}/api/market/cancel-listing`, {
+    const r = await botFetch('/api/market/cancel-listing', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, listing_id: listingId })
@@ -3151,7 +3186,7 @@ app.post('/api/card-market/cancel-order', async (req, res) => {
     const { userId, orderId } = req.body;
     const telegramId = await resolveTelegramId(userId);
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
-    const r = await fetch(`${BOT_URL}/api/market/cancel-order`, {
+    const r = await botFetch('/api/market/cancel-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, order_id: orderId })
@@ -3218,7 +3253,7 @@ app.post('/api/packs/buy', async (req, res) => {
     if (!user || !user.telegram_id) return res.json({ success: false, error: 'Telegram не привязан' });
 
     // Списываем DC через бота
-    const spendRes = await fetch(`${BOT_URL}/api/dc/spend`, {
+    const spendRes = await botFetch('/api/dc/spend', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: user.telegram_id, amount: total })
     }).then(r => r.json());
@@ -3282,7 +3317,7 @@ app.post('/api/packs/open', async (req, res) => {
     if (!tgUser?.telegram_id) return res.json({ success: false, error: 'Telegram не привязан' });
 
     // Добавляем карточку через бота
-    const cardInsert = await fetch(`${BOT_URL}/api/cards/give`, {
+    const cardInsert = await botFetch('/api/cards/give', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         telegram_id: tgUser.telegram_id,
@@ -3354,7 +3389,7 @@ app.post('/api/cards/craft', async (req, res) => {
     // 2. Отправляем крафт-запрос в бота
     //    Бот должен: проверить что карточки принадлежат юзеру,
     //    удалить 10 карточек, выдать 1 случайную карточку targetRarity
-    const craftRes = await fetch(`${BOT_URL}/api/cards/craft`, {
+    const craftRes = await botFetch('/api/cards/craft', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -3400,7 +3435,7 @@ app.post('/api/card-market/bulk-sell-to-buyer', async (req, res) => {
     if (!telegramId) return res.json({ success: false, error: 'Telegram не привязан' });
 
     // Начисляем DC через /api/edit/balance (action: add)
-    const addRaw = await fetch(`${BOT_URL}/api/edit/balance`, {
+    const addRaw = await botFetch('/api/edit/balance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, currency: 'dc', amount: totalPrice, action: 'add' })
@@ -3412,7 +3447,7 @@ app.post('/api/card-market/bulk-sell-to-buyer', async (req, res) => {
     catch (e) { return res.json({ success: false, error: `Бот вернул не JSON: ${addText.slice(0, 80)}` }); }
 
     if (!addRes.success) return res.json({ success: false, error: addRes.error || 'Ошибка начисления DC' });
-    const deleteRes = await fetch(`${BOT_URL}/api/cards/delete-bulk`, {
+    const deleteRes = await botFetch('/api/cards/delete-bulk', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id: telegramId, fernie_user_id: userId, card_ids: cardIds })
@@ -3420,7 +3455,7 @@ app.post('/api/card-market/bulk-sell-to-buyer', async (req, res) => {
 
     if (!deleteRes.success) {
       // Откатываем DC если карточки не удалились
-      await fetch(`${BOT_URL}/api/edit/balance`, {
+      await botFetch('/api/edit/balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ telegram_id: telegramId, currency: 'dc', amount: totalPrice, action: 'spend' })
@@ -3451,7 +3486,7 @@ app.get('/api/customcommands/:telegramId', async (req, res) => {
   if (!telegramId) return res.json({ success: false, error: 'telegramId обязателен' });
 
   try {
-    const r = await fetch(`${BOT_URL}/api/commands/list?telegram_id=${telegramId}`);
+    const r = await botFetch(`/api/commands/list?telegram_id=${encodeURIComponent(telegramId)}`);
     const data = await r.json();
 
     const config = {};
@@ -3505,7 +3540,7 @@ app.post('/api/customcommands/save', async (req, res) => {
       }
     }
 
-    const botRes = await fetch(`${BOT_URL}/api/commands/update`, {
+    const botRes = await botFetch('/api/commands/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ telegram_id, commands: flatCommands })
@@ -4102,7 +4137,7 @@ async function hasFerniePlus(userId) {
     const userRes = await fetch(`${SB_URL}/rest/v1/users?id=eq.${userId}&select=telegram_id`, { headers: sbHeaders });
     const users = await userRes.json();
     if (!users.length || !users[0].telegram_id) return false;
-    const botRes = await fetch(`${BOT_URL}/api/fernieplus/status?telegram_id=${users[0].telegram_id}`);
+    const botRes = await botFetch(`/api/fernieplus/status?telegram_id=${encodeURIComponent(users[0].telegram_id)}`);
     const data = await botRes.json();
     return !!data.active;
   } catch { return false; }
@@ -5480,7 +5515,7 @@ const validActions = ['add', 'spend'];
 if (!validCurrencies.includes(currency) || !validActions.includes(action))
   return res.json({ success: false, error: 'Неверный action или currency' });
 
-const botRes = await fetch(`${process.env.BOT_URL}/api/edit/balance`, {
+const botRes = await botFetch('/api/edit/balance', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ telegram_id: user.telegram_id, currency, amount: Number(amount), action })
@@ -5531,10 +5566,8 @@ app.post('/api/balance/get', async (req, res) => {
       });
 
     const fieldsParam = Array.isArray(fields) ? fields.join(',') : 'dc,seeds,balance,media_coins';
-    const botUrl = `${process.env.BOT_URL}/api/balance?telegram_id=${user.telegram_id}&fields=${fieldsParam}`;
-    console.log('BOT_URL:', process.env.BOT_URL);
-    console.log('Fetching:', botUrl);
-    const botRes = await fetch(botUrl);
+    const botUrl = `/api/balance?telegram_id=${encodeURIComponent(user.telegram_id)}&fields=${encodeURIComponent(fieldsParam)}`;
+    const botRes = await botFetch(botUrl);
     const botText = await botRes.text();
     console.log('Bot response:', botText);
     const botData = JSON.parse(botText);
@@ -6216,13 +6249,13 @@ app.post('/api/birthday/submit', async (req, res) => {
     let rewardGiven = false;
     let cardGiven = false;
     if (user.telegram_id) {
-      const dcRes = await fetch(`${BOT_URL}/api/edit/balance`, {
+      const dcRes = await botFetch('/api/edit/balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ telegram_id: user.telegram_id, currency: 'dc', amount: 15000, action: 'add' })
       }).then(r => r.json()).catch(() => null);
 
-      const seedsRes = await fetch(`${BOT_URL}/api/edit/balance`, {
+      const seedsRes = await botFetch('/api/edit/balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ telegram_id: user.telegram_id, currency: 'seeds', amount: 1000000, action: 'add' })
@@ -6236,7 +6269,7 @@ app.post('/api/birthday/submit', async (req, res) => {
         const catalogData = await catalogRes.json();
         const cardMeta = catalogData[0] || { name: 'Создатель', rarity: 'Legend', image_url: '' };
 
-        const cardRes = await fetch(`${BOT_URL}/api/cards/give`, {
+        const cardRes = await botFetch('/api/cards/give', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
