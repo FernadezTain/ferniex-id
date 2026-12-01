@@ -4973,6 +4973,28 @@ async function requireDashboardSession(req, res, next) {
   }
 }
 
+app.get('/api/yearly-results/:year', requireDashboardSession, async (req, res) => {
+  const yearValue = String(req.params.year || '');
+  const year = Number(yearValue);
+  if (!/^\d{4}$/.test(yearValue) || year < 2000 || year > new Date().getFullYear()) {
+    return res.status(400).json({ success: false, error: 'Недоступный год' });
+  }
+  try {
+    const telegramId = await resolveTelegramId(req.dashboardUserId);
+    if (!telegramId) return res.status(409).json({ success: false, error: 'Telegram не привязан' });
+    const result = await exchangeBotRequest(
+      `/api/yearly-results?telegram_id=${encodeURIComponent(telegramId)}&year=${year}`
+    );
+    if (result.status >= 400 || !result.data?.success) {
+      return res.status(502).json({ success: false, error: 'Не удалось загрузить итоги года' });
+    }
+    return res.json(result.data);
+  } catch (error) {
+    console.error('yearly results error:', error.message);
+    return res.status(502).json({ success: false, error: 'Не удалось загрузить итоги года' });
+  }
+});
+
 async function getOwnedApiKey(keyId, userId) {
   const response = await fetch(
     `${SB_URL}/rest/v1/api_keys?id=eq.${encodeURIComponent(keyId)}&user_id=eq.${encodeURIComponent(userId)}&select=id,user_id,name,type,app_name,status,requests_total,requests_today,last_used_at,created_at,updated_at,key_prefix&limit=1`,
