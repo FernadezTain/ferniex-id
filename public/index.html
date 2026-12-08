@@ -157,6 +157,13 @@ body{
 .cico-cards::before{left:0;top:2px;width:11px;height:13px;border:2px solid currentColor;border-radius:3px;background:var(--card);}
 .cico-cards::after{left:5px;top:0;width:11px;height:13px;border:2px solid currentColor;border-radius:3px;background:var(--card);}
 
+/* Социализация: два человека */
+.cico-people::before{left:2px;top:1px;width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:8px 0 0 0 currentColor;}
+.cico-people::after{left:1px;bottom:0;width:7px;height:6px;border-radius:4px 4px 1px 1px;background:currentColor;box-shadow:8px 0 0 0 currentColor;}
+/* Развлечения и финансы: грань-кристалл с монетой */
+.cico-fun::before{left:1px;top:1px;width:14px;height:14px;border:2px solid currentColor;border-radius:4px;transform:rotate(45deg) scale(.82);background:transparent;}
+.cico-fun::after{left:5px;top:5px;width:6px;height:6px;border-radius:50%;background:currentColor;}
+
 .cico-shield{background:currentColor;clip-path:polygon(50% 0%,100% 20%,100% 55%,50% 100%,0% 55%,0% 20%);}
 
 .cico-key::before{left:0;top:2px;width:8px;height:8px;border:2px solid currentColor;border-radius:50%;}
@@ -1947,7 +1954,7 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
 .udg-cases-soon::before,.udg-cases-soon::after{content:'';position:absolute;z-index:-1;border-radius:50%;filter:blur(46px);opacity:.5;animation:casesOrb 9s ease-in-out infinite alternate;}
 .udg-cases-soon::before{top:-70px;left:-50px;width:230px;height:230px;background:color-mix(in srgb,var(--blob-pink) 38%,transparent);}
 .udg-cases-soon::after{right:-60px;bottom:-80px;width:260px;height:260px;background:color-mix(in srgb,var(--blob-sage) 45%,transparent);animation-delay:-4s;}
-.udg-cases-box{position:relative;display:grid;place-items:center;width:84px;height:84px;margin-bottom:1.3rem;border:1px solid var(--field-border);border-radius:26px;background:var(--card);box-shadow:0 18px 34px -22px rgba(0,0,0,.45);font-size:2.3rem;animation:casesFloat 3.6s ease-in-out infinite;}
+.udg-cases-box{position:relative;display:grid;place-items:center;width:84px;height:84px;margin-bottom:1.3rem;border:1px solid var(--field-border);border-radius:26px;background:var(--card);box-shadow:0 18px 34px -22px rgba(0,0,0,.45);animation:casesFloat 3.6s ease-in-out infinite;}
 .udg-cases-box::after{content:'';position:absolute;inset:-9px;border:1px solid color-mix(in srgb,var(--blob-pink) 40%,transparent);border-radius:32px;animation:casesRing 2.8s ease-out infinite;}
 .udg-cases-title{font-family:'Syne',sans-serif;font-size:clamp(1.7rem,5vw,2.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;background:linear-gradient(100deg,var(--ink) 0%,var(--blob-pink) 38%,var(--blob-sage) 62%,var(--ink) 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:casesTitleFlow 6s linear infinite;}
 .udg-cases-dots{display:inline-flex;margin-left:.04em;}
@@ -1963,6 +1970,21 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
 @keyframes casesDot{0%,60%,100%{opacity:.25;transform:translateY(0);}30%{opacity:1;transform:translateY(-4px);}}
 @keyframes casesPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blob-pink) 45%,transparent);}50%{box-shadow:0 0 0 6px transparent;}}
 @media(prefers-reduced-motion:reduce){.udg-cases-soon::before,.udg-cases-soon::after,.udg-cases-box,.udg-cases-box::after,.udg-cases-title,.udg-cases-dots span,.udg-cases-badge i{animation:none!important;}}
+.css-gift{position:relative;width:44px;height:44px;}
+.css-gift i{position:absolute;display:block;}
+.css-gift-body{left:4px;bottom:0;width:36px;height:25px;border-radius:2px 2px 7px 7px;background:linear-gradient(160deg,color-mix(in srgb,var(--blob-pink) 82%,#fff),var(--blob-pink));box-shadow:0 8px 14px -8px color-mix(in srgb,var(--blob-pink) 70%,transparent);}
+.css-gift-body::after{content:'';position:absolute;left:50%;top:0;width:8px;height:100%;transform:translateX(-50%);background:linear-gradient(180deg,#fff6e0,#f2d9a6);}
+.css-gift-lid{left:0;top:11px;width:44px;height:11px;border-radius:5px;background:linear-gradient(160deg,color-mix(in srgb,var(--blob-pink) 70%,#fff),color-mix(in srgb,var(--blob-pink) 92%,#000));z-index:2;}
+.css-gift-lid::after{content:'';position:absolute;left:50%;top:0;width:8px;height:100%;transform:translateX(-50%);background:linear-gradient(180deg,#fff6e0,#f2d9a6);}
+.css-gift-bow{left:50%;top:0;width:0;height:0;z-index:3;}
+.css-gift-bow::before,.css-gift-bow::after{content:'';position:absolute;top:1px;width:12px;height:11px;border:3px solid #f2d9a6;border-radius:50% 50% 50% 8%;background:transparent;}
+.css-gift-bow::before{right:-1px;transform:rotate(-12deg);}
+.css-gift-bow::after{left:-1px;border-radius:50% 50% 8% 50%;transform:rotate(12deg);}
+.css-gift{animation:giftLid 3.6s ease-in-out infinite;}
+.css-gift-lid,.css-gift-bow{animation:giftLidUp 3.6s ease-in-out infinite;}
+@keyframes giftLidUp{0%,70%,100%{transform:translateY(0);}80%{transform:translateY(-3px);}90%{transform:translateY(0);}}
+@keyframes giftLid{0%,100%{transform:none;}}
+@media(prefers-reduced-motion:reduce){.css-gift,.css-gift-lid,.css-gift-bow{animation:none!important;}}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -2084,8 +2106,8 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
         <div class="nav-block active" data-section="overview"><span class="nav-ico"><i class="cico cico-home"></i></span>Главная</div>
         <div class="nav-block" data-section="subscription"><span class="nav-ico"><i class="cico cico-spark"></i></span>Подписка<span class="nav-badge" id="subBadge">Fernie+</span></div>
         <div class="nav-block" data-section="gamestats"><span class="nav-ico"><i class="cico cico-bars"></i></span>Игровая статистика</div>
-        <div class="nav-block" data-section="social"><span class="nav-ico"><i class="cico cico-globe"></i></span>Социализация</div>
-        <div class="nav-block" data-section="udg"><span class="nav-ico"><i class="cico cico-cards"></i></span>Развлечения и финансы</div>
+        <div class="nav-block" data-section="social"><span class="nav-ico"><i class="cico cico-people"></i></span>Социализация</div>
+        <div class="nav-block" data-section="udg"><span class="nav-ico"><i class="cico cico-fun"></i></span>Развлечения и финансы</div>
         <div class="nav-block" data-section="security"><span class="nav-ico"><i class="cico cico-shield"></i></span>Безопасность</div>
         <div class="nav-block" data-section="tickets"><span class="nav-ico"><i class="cico cico-mail"></i></span>Обращения</div>
         <div class="nav-block sub" data-section="mytickets"><span class="nav-ico"><i class="cico cico-list"></i></span>Мои обращения</div>
@@ -2247,7 +2269,7 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
       <!-- СОЦИАЛИЗАЦИЯ -->
       <div class="dash-section" id="section-social">
         <div class="panel" id="socialListPanel">
-          <div class="panel-head"><div class="panel-title"><i class="cico cico-globe ic"></i>Социализация</div></div>
+          <div class="panel-head"><div class="panel-title"><i class="cico cico-people ic"></i>Социализация</div></div>
           <div class="tabs">
             <div class="tabs-slider"></div>
             <button class="tab-btn active" data-soctab="main">Главная</button>
@@ -2315,7 +2337,7 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
         <div class="panel udg-panel">
           <div class="panel-head udg-heading">
             <div>
-              <div class="panel-title"><i class="cico cico-cards ic"></i>Развлечения и финансы</div>
+              <div class="panel-title"><i class="cico cico-fun ic"></i>Развлечения и финансы</div>
               <div class="panel-sub">Биржа, рынок, твои цифровые подарки и другие развлечения</div>
             </div>
             <span class="pill">Новый раздел</span>
@@ -2410,7 +2432,7 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
 
           <div class="udgtab-panel" data-udgtab-panel="cases" role="tabpanel" hidden>
             <div class="udg-cases-soon">
-              <div class="udg-cases-box" aria-hidden="true">🎁</div>
+              <div class="udg-cases-box" aria-hidden="true"><div class="css-gift"><i class="css-gift-bow"></i><i class="css-gift-lid"></i><i class="css-gift-body"></i></div></div>
               <div class="udg-cases-title">В разработке<span class="udg-cases-dots" aria-hidden="true"><span>.</span><span>.</span></span></div>
               <div class="udg-cases-sub">Кейсы с подарками и сюрпризами уже на подходе. Скоро здесь можно будет открывать их и забирать награды.</div>
               <div class="udg-cases-badge"><i></i> Скоро</div>
