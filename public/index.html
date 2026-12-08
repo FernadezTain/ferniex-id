@@ -2125,6 +2125,43 @@ html[data-theme="noir"] .pf-actions .btn-danger:hover{background:color-mix(in sr
   .recap-section .recap-slide-copy{font-size:.8rem;}
   .recap-section .recap-metric{min-height:70px;}
 }
+
+/* ================= ИТОГИ: больше страниц, у каждой своё оформление ================= */
+.recap-glyph{position:absolute;z-index:-1;right:-.4rem;bottom:-1.4rem;font-size:9.5rem;line-height:1;opacity:.12;pointer-events:none;user-select:none;transform:rotate(-8deg);}
+.recap-hero{display:flex;flex-direction:column;gap:.35rem;padding:.2rem 0 .1rem;flex:0 0 auto;}
+.recap-hero-value{display:block;color:var(--recap-ink);font-family:'Syne',sans-serif;font-size:clamp(3.4rem,17vw,6.4rem);font-weight:800;letter-spacing:-.07em;line-height:.95;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;text-shadow:0 10px 30px color-mix(in srgb,var(--recap-accent) 28%,transparent);}
+.recap-hero-value.long{font-size:clamp(2.1rem,10.5vw,3.9rem);letter-spacing:-.05em;}
+.recap-hero-label{color:var(--recap-accent-text);font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
+@media(min-width:901px){.recap-hero-value{font-size:clamp(4rem,9vw,6.8rem);}.recap-hero-value.long{font-size:clamp(2.6rem,6vw,4.4rem);}}
+
+/* индикатор: полоска из сегментов подстраивается под любое число страниц */
+.recap-section .recap-page-track{width:min(50vw,280px);max-width:none;gap:3px;overflow:visible;}
+.recap-section .recap-page-dot{flex:1 1 0;width:auto;min-width:0;height:4px;}
+.recap-section .recap-page-dot.active{width:auto;height:6px;margin-top:-1px;}
+
+/* новые оформления страниц */
+.recap-slide[data-skin="neon"]{--recap-accent:#c58bff;--recap-wash:#3a2160;--recap-ink:#f6eeff;background:radial-gradient(circle at 15% 10%,rgba(197,139,255,.3),transparent 38%),radial-gradient(circle at 90% 95%,rgba(61,220,151,.18),transparent 35%),linear-gradient(145deg,#120d20,#221440 58%,#34194f);border-color:rgba(197,139,255,.4);}
+.recap-slide[data-skin="ledger"]{--recap-accent:#7a6e55;--recap-wash:#e6e0d1;--recap-ink:#2b2820;background:radial-gradient(circle at 85% 10%,#e6e0d1,transparent 36%),linear-gradient(140deg,#fcfbf6,#f1eee4 60%,#e4dfd0);}
+.recap-slide[data-skin="seeds"]{--recap-accent:#6f8f2a;--recap-wash:#e1efc0;--recap-ink:#233016;background:radial-gradient(circle at 85% 10%,#e1efc0,transparent 36%),linear-gradient(140deg,#fbfff2,#eef6dc 60%,#dbe9b8);}
+.recap-slide[data-skin="fc"]{--recap-accent:#4fd1e0;--recap-wash:#124650;--recap-ink:#e8fcff;background:radial-gradient(circle at 85% 12%,rgba(79,209,224,.28),transparent 36%),linear-gradient(145deg,#0b1b20,#10303a 58%,#14444f);border-color:rgba(79,209,224,.38);}
+.recap-slide[data-skin="debts"]{--recap-accent:#5568a0;--recap-wash:#dce2f2;--recap-ink:#1f2740;background:radial-gradient(circle at 85% 10%,#dce2f2,transparent 36%),linear-gradient(140deg,#fbfcff,#eceff9 60%,#dce2f2);}
+.recap-slide[data-skin="ai"]{--recap-accent:#8aa2ff;--recap-wash:#2a3278;--recap-ink:#eef1ff;background:radial-gradient(circle at 80% 10%,rgba(138,162,255,.32),transparent 38%),linear-gradient(145deg,#0d1024,#192052 58%,#262d73);border-color:rgba(138,162,255,.4);}
+.recap-slide[data-skin="sky"]{--recap-accent:#3b86b0;--recap-wash:#d2e9f5;--recap-ink:#17323f;background:radial-gradient(circle at 85% 10%,#d2e9f5,transparent 36%),linear-gradient(140deg,#fafeff,#e8f4fa 60%,#d2e9f5);}
+.recap-slide[data-skin="farm"]{--recap-accent:#a8791b;--recap-wash:#f5e5b6;--recap-ink:#3b2c0f;background:radial-gradient(circle at 85% 10%,#f5e5b6,transparent 36%),linear-gradient(140deg,#fffdf3,#f9f0d4 60%,#f1e2b4);}
+.recap-slide[data-skin="duel"]{--recap-accent:#c0453a;--recap-wash:#f6d3cd;--recap-ink:#45201c;background:radial-gradient(circle at 85% 10%,#f6d3cd,transparent 36%),linear-gradient(140deg,#fffaf9,#f9e8e5 60%,#f2d2cc);}
+.recap-slide[data-skin="heist"]{--recap-accent:#ff7a66;--recap-wash:#4a1a16;--recap-ink:#fff0ec;background:radial-gradient(circle at 85% 10%,rgba(255,106,87,.28),transparent 36%),linear-gradient(145deg,#121212,#201514 58%,#341615);border-color:rgba(255,122,102,.38);}
+.recap-slide[data-skin="law"]{--recap-accent:#3f7f8a;--recap-wash:#d6e6e9;--recap-ink:#1b3236;background:radial-gradient(circle at 85% 10%,#d6e6e9,transparent 36%),linear-gradient(140deg,#fafeff,#e9f2f4 60%,#d6e6e9);}
+.recap-slide[data-skin="love"]{--recap-accent:#c2415f;--recap-wash:#f6d3dd;--recap-ink:#4a1e2b;background:radial-gradient(circle at 85% 10%,#f6d3dd,transparent 36%),linear-gradient(140deg,#fffafc,#fae9ee 60%,#f4d2dc);}
+/* тёмные страницы: светлый текст и стеклянные карточки */
+.recap-section .recap-slide:is([data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"]){
+  --recap-surface:rgba(255,255,255,.09);
+  --recap-label:color-mix(in srgb,var(--recap-ink) 82%,transparent);
+  --recap-accent-text:color-mix(in srgb,var(--recap-accent) 85%,#ffffff);
+  --recap-line:color-mix(in srgb,var(--recap-accent) 36%,transparent);
+}
+.recap-section .recap-slide:is([data-skin="casino"],[data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"]) .recap-glyph{opacity:.16;}
+.recap-section .recap-slide:is([data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"]) .recap-top-rank{background:color-mix(in srgb,var(--recap-accent) 24%,transparent);}
+.recap-section .recap-slide:is([data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"],[data-skin="casino"]) .recap-highlight{background:color-mix(in srgb,var(--recap-accent) 20%,transparent);}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -4747,84 +4784,111 @@ function buildYearlyRecapSlides(data){
   const actions = Array.isArray(data.relationships?.actions) ? data.relationships.actions : [];
   const metrics = (rows) => rows.map(([label, value, unit = '']) => ({ label, value:recapNumber(value), unit }));
   const amount = value => recapNumber(value).toLocaleString('ru-RU');
+  const casinoNet = Math.trunc(Number(stats.casino_won || 0) - Number(stats.casino_lost || 0));
+  const casinoNetText = `${casinoNet >= 0 ? '+' : '−'}${Math.abs(casinoNet).toLocaleString('ru-RU')} ¤`;
+  const relCount = recapNumber(data.relationships?.uses);
   return [
     {
-      skin:'casino', kicker:'Большой куш · казино', title:'Год на красном.', copy:'Каждая ставка — отдельная история. Вот как вращалось твоё казино в 2026-м.',
-      metrics:metrics([
-        ['Игр сыграно',stats.casino_games,'игр'],['Побед',stats.casino_wins,'раз'],
-        ['Поражений',stats.casino_losses,'раз'],['Поставлено',stats.casino_bet_total,'¤'],
-        ['Выиграно',stats.casino_won,'¤'],['Проиграно',stats.casino_lost,'¤'],
-      ])
+      skin:'casino', glyph:'🎰', kicker:'Глава 1 · Казино', title:'Год на красном.', copy:'Каждая ставка — отдельная история.',
+      hero:{ value:stats.casino_games, label:'игр сыграно в казино' },
+      metrics:metrics([['Побед',stats.casino_wins,'раз'],['Поражений',stats.casino_losses,'раз']])
     },
     {
-      skin:'chats', kicker:'Твои места · чаты', title:'Где кипела жизнь.', copy:'Самые активные чаты из тех, где бот собирал статистику.',
+      skin:'neon', glyph:'🎲', kicker:'Глава 1 · Ставки и куш', title:'Вот это размах.', copy:'Сколько денег прошло через твой стол за год.',
+      metrics:metrics([['Поставлено',stats.casino_bet_total,'¤'],['Выиграно',stats.casino_won,'¤'],['Проиграно',stats.casino_lost,'¤']]),
+      highlight:{ label:'Итог казино за год', value:casinoNetText }
+    },
+    {
+      skin:'chats', glyph:'💬', kicker:'Глава 2 · Чаты', title:'Где кипела жизнь.', copy:'Самые активные чаты из тех, где бот собирал статистику.',
       metrics:metrics([['Активных чатов',chats.length,'чатов']]),
       list:chats.slice(0,4).map(chat => ({ title:chat.title, value:recapNumber(chat.messages), suffix:'сообщ.' })),
       empty:'Пока нет сохранённой активности в чатах за этот год.'
     },
     {
-      skin:'economy', kicker:'Твой капитал · ферники', title:'Деньги были в движении.', copy:'Заработок, переводы и решения, которые меняли твой баланс.',
-      metrics:metrics([
-        ['Заработано',stats.money_earned,'¤'],['Получено переводами',stats.money_received,'¤'],
-        ['Отправлено',stats.money_sent,'¤'],['Выдано администрацией',stats.money_granted,'¤'],
-        ['Изъято',stats.money_confiscated,'¤'],
-      ])
+      skin:'economy', glyph:'💰', kicker:'Глава 3 · Ферники', title:'Деньги были в движении.', copy:'Заработок и переводы, которые меняли твой баланс.',
+      hero:{ value:stats.money_earned, unit:'¤', label:'заработано за год' },
+      metrics:metrics([['Получено переводами',stats.money_received,'¤'],['Отправлено',stats.money_sent,'¤']])
     },
     {
-      skin:'economy', kicker:'Ресурсы · семена и FC', title:'Запасы тоже росли.', copy:'Ресурсы, переводы и займы — всё, чем ты делился и что получал.',
-      metrics:metrics([
-        ['Семян заработано',stats.seeds_earned,'🌱'],['Семян получено',stats.seeds_received,'🌱'],
-        ['Семян отправлено',stats.seeds_sent,'🌱'],['FC заработано',stats.fc_earned,'FC'],
-        ['FC получено',stats.fc_received,'FC'],['FC отправлено',stats.fc_sent,'FC'],
-      ]), details:[
+      skin:'ledger', glyph:'🏛️', kicker:'Глава 3 · Администрация', title:'Рука администрации.', copy:'Выдачи и изъятия, которые тоже повлияли на баланс.',
+      metrics:metrics([['Выдано администрацией',stats.money_granted,'¤'],['Изъято',stats.money_confiscated,'¤']])
+    },
+    {
+      skin:'seeds', glyph:'🌱', kicker:'Глава 4 · Семена', title:'Урожайный год.', copy:'Сколько семян выросло, пришло и ушло дальше.',
+      hero:{ value:stats.seeds_earned, label:'семян заработано' },
+      metrics:metrics([['Получено',stats.seeds_received,'🌱'],['Отправлено',stats.seeds_sent,'🌱']])
+    },
+    {
+      skin:'fc', glyph:'💎', kicker:'Глава 4 · FC', title:'FC в обороте.', copy:'Заработок и переводы во второй валюте.',
+      hero:{ value:stats.fc_earned, unit:'FC', label:'заработано за год' },
+      metrics:metrics([['Получено',stats.fc_received,'FC'],['Отправлено',stats.fc_sent,'FC']])
+    },
+    {
+      skin:'debts', glyph:'🤝', kicker:'Глава 5 · Займы', title:'Давать и брать в долг.', copy:'Кому ты помог и кто помог тебе.',
+      metrics:[], details:[
         { title:'Займы выданные', cells:[['Количество',recapNumber(debts.given)],['Сумма',`${amount(debts.amount_given)} ¤`]] },
         { title:'Займы полученные', cells:[['Количество',recapNumber(debts.taken)],['Сумма',`${amount(debts.amount_taken)} ¤`]] },
       ]
     },
     {
-      skin:'activity', kicker:'Ритм года · FernieX', title:'Бот был на связи.', copy:'Сколько раз ты заглядывал за прогнозом, запускал фарм или звал AI.',
-      metrics:metrics([
-        ['Запросов к AI',stats.ai_requests,'раз'],['Проверок погоды',weather.uses,'раз'],
-        ['Сборов фарма',stats.farm_claims,'раз'],['PayDay',stats.paydays,'раз'],
-      ]), list:cities.slice(0,3).map(city => ({ title:city.name, value:recapNumber(city.requests), suffix:'прогн.' })),
+      skin:'ai', glyph:'🤖', kicker:'Глава 6 · AI', title:'Ты звал AI.', copy:'Сколько раз за год ты спрашивал совета у бота.',
+      hero:{ value:stats.ai_requests, label:'запросов к AI' },
+      metrics:metrics([['Проверок погоды',weather.uses,'раз']])
+    },
+    {
+      skin:'sky', glyph:'🌤️', kicker:'Глава 6 · Погода', title:'Любимые города.', copy:'Для каких городов ты чаще всего смотрел прогноз.',
+      metrics:[], list:cities.slice(0,3).map(city => ({ title:city.name, value:recapNumber(city.requests), suffix:'прогн.' })),
       empty:'Городов для прогноза в статистике пока нет.'
     },
     {
-      skin:'adventure', kicker:'Испытания · дуэли и ограбления', title:'Ты шёл ва-банк.', copy:'Риск, соперники и решения — короткий отчёт о самых азартных моментах.',
-      metrics:metrics([
-        ['Дуэлей сыграно',duels.games,'игр'],['Побед в дуэлях',duels.wins,'раз'],
-        ['Поражений в дуэлях',duels.losses,'раз'],['Ничьих',duels.draws,'раз'],
-        ['Попыток ограбления',stats.robbery_attempts,'раз'],['Успешно',stats.robbery_successes,'раз'],
-        ['Неудачно',stats.robbery_failures,'раз'],['Украдено',stats.robbery_stolen,'¤'],
-      ])
+      skin:'farm', glyph:'🌾', kicker:'Глава 6 · Ритм года', title:'Всё по расписанию.', copy:'Фарм и PayDay — твоя ежедневная привычка.',
+      metrics:metrics([['Сборов фарма',stats.farm_claims,'раз'],['PayDay',stats.paydays,'раз']])
     },
     {
-      skin:'activity', kicker:'Правила игры · модерация', title:'Порядок тоже часть истории.', copy:'Сколько раз ты сам следил за правилами — и сколько раз модерация коснулась тебя.',
+      skin:'duel', glyph:'⚔️', kicker:'Глава 7 · Дуэли', title:'Один на один.', copy:'Соперники, риск и характер.',
+      hero:{ value:duels.games, label:'дуэлей сыграно' },
+      metrics:metrics([['Побед',duels.wins,'раз'],['Поражений',duels.losses,'раз'],['Ничьих',duels.draws,'раз']])
+    },
+    {
+      skin:'heist', glyph:'🕶️', kicker:'Глава 7 · Ограбления', title:'Ты шёл ва-банк.', copy:'Рискованные дела и то, чем они закончились.',
+      hero:{ value:stats.robbery_stolen, unit:'¤', label:'украдено за год' },
+      metrics:metrics([['Попыток',stats.robbery_attempts,'раз'],['Успешно',stats.robbery_successes,'раз'],['Неудачно',stats.robbery_failures,'раз']])
+    },
+    {
+      skin:'law', glyph:'🛡️', kicker:'Глава 8 · Модерация', title:'Порядок тоже часть истории.', copy:'Сколько раз правила коснулись тебя или ты следил за ними сам.',
       metrics:metrics([
         ['Мутов за год',recapNumber(stats.mutes_issued)+recapNumber(stats.mutes_received)+recapNumber(stats.mutes_removed),''],
         ['Банов за год',recapNumber(stats.bans_issued)+recapNumber(stats.bans_received)+recapNumber(stats.bans_removed),''],
         ['Варнов за год',recapNumber(stats.warns_issued)+recapNumber(stats.warns_received)+recapNumber(stats.warns_removed),''],
-      ]), details:[
+      ])
+    },
+    {
+      skin:'law', glyph:'📋', kicker:'Глава 8 · В деталях', title:'Кто, кого и сколько.', copy:'Выдал, получил и снял — по каждому наказанию.',
+      metrics:[], details:[
         { title:'Муты', cells:[['Выдал',recapNumber(stats.mutes_issued)],['Получил',recapNumber(stats.mutes_received)],['Снял',recapNumber(stats.mutes_removed)]] },
         { title:'Баны', cells:[['Выдал',recapNumber(stats.bans_issued)],['Получил',recapNumber(stats.bans_received)],['Снял',recapNumber(stats.bans_removed)]] },
         { title:'Варны', cells:[['Выдал',recapNumber(stats.warns_issued)],['Получил',recapNumber(stats.warns_received)],['Снял',recapNumber(stats.warns_removed)]] },
       ]
     },
     {
-      skin:'family', kicker:'Люди рядом · семья', title:'Истории не только в игре.', copy:'Связи, решения и новые главы, которые появились в течение года.',
-      metrics:metrics([
-        ['Браков',stats.marriages,'раз'],['Разводов',stats.divorces,'раз'],
-        ['Детей родилось',stats.children_born,''],['Детей сдано',stats.children_surrendered,''],
-        ['Действий в отношениях',data.relationships?.uses,'раз'],
-      ]), highlight:{ label:'Самые долгие отношения', value:formatRecapDuration(stats.marriage_longest_seconds) },
+      skin:'family', glyph:'💍', kicker:'Глава 9 · Семья', title:'Истории не только в игре.', copy:'Новые главы, которые появились в течение года.',
+      metrics:metrics([['Браков',stats.marriages,'раз'],['Разводов',stats.divorces,'раз'],['Детей родилось',stats.children_born,''],['Детей сдано',stats.children_surrendered,'']])
+    },
+    {
+      skin:'love', glyph:'💞', kicker:'Глава 9 · Отношения', title:'Дольше всех.', copy:'Самая длинная история из твоего года.',
+      hero:{ text:formatRecapDuration(stats.marriage_longest_seconds), label:'самые долгие отношения' },
+      metrics:[]
+    },
+    {
+      skin:'love', glyph:'💌', kicker:'Глава 9 · Действия', title:'Что вы делали чаще всего.', copy:'Любимые действия из раздела отношений.',
+      metrics:metrics([['Действий в отношениях',relCount,'раз']]),
       list:actions.slice(0,3).map(action => ({ title:action.name, value:recapNumber(action.uses), suffix:'раз' })),
       empty:'Действий в разделе отношений пока нет в сохранённой статистике.'
     },
     {
-      skin:'birthday', kicker:'Тебя помнят · финал', title:'Это был твой 2026.', copy:'Спасибо, что был частью FernieX. Забирай эту историю с собой в следующий год.',
-      metrics:metrics([
-        ['Чатов отметили твой день рождения',birthdays.chat_count,''],['Упоминаний',birthdays.mentions,'раз'],
-      ]), list:birthdayChats.slice(0,3).map(chat => ({ title:chat.title, value:recapNumber(chat.mentions), suffix:'упом.' })),
+      skin:'birthday', glyph:'🎂', kicker:'Тебя помнят · финал', title:'Это был твой 2026.', copy:'Спасибо, что был частью FernieX. Забирай эту историю с собой в следующий год.',
+      metrics:metrics([['Чатов отметили твой день рождения',birthdays.chat_count,''],['Упоминаний',birthdays.mentions,'раз']]),
+      list:birthdayChats.slice(0,3).map(chat => ({ title:chat.title, value:recapNumber(chat.mentions), suffix:'упом.' })),
       empty:'Пусть следующий год принесёт ещё больше историй.'
     }
   ];
@@ -4887,7 +4951,7 @@ function animateRecapCounters(container){
 }
 
 function animateRecapSlide(slide){
-  const elements = [...slide.querySelectorAll('.recap-slide-kicker,.recap-slide-title,.recap-slide-copy,.recap-metric,.recap-detail-card,.recap-highlight,.recap-top-row,.recap-empty-note')];
+  const elements = [...slide.querySelectorAll('.recap-slide-kicker,.recap-slide-title,.recap-slide-copy,.recap-metric,.recap-hero,.recap-detail-card,.recap-highlight,.recap-top-row,.recap-empty-note')];
   if(!elements.length || !window.anime || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   anime.remove(elements);
   anime.set(elements,{opacity:0,translateY:15,rotate:0});
@@ -4932,10 +4996,41 @@ function renderRecapSlide(index){
   copy.className = 'recap-slide-copy';
   copy.textContent = slideData.copy;
   head.append(kicker,title,copy);
+  if(slideData.glyph){
+    const glyph = document.createElement('span');
+    glyph.className = 'recap-glyph';
+    glyph.setAttribute('aria-hidden','true');
+    glyph.textContent = slideData.glyph;
+    slide.appendChild(glyph);
+  }
+  let heroBox = null;
+  if(slideData.hero){
+    heroBox = document.createElement('div');
+    heroBox.className = 'recap-hero';
+    const heroValue = document.createElement('span');
+    heroValue.className = 'recap-hero-value';
+    const unit = slideData.hero.unit || '';
+    if(slideData.hero.text !== undefined){
+      heroValue.textContent = slideData.hero.text;
+      if(slideData.hero.text.length > 9) heroValue.classList.add('long');
+    } else {
+      const num = recapNumber(slideData.hero.value);
+      heroValue.dataset.count = String(num);
+      heroValue.dataset.unit = unit;
+      if(`${num.toLocaleString('ru-RU')} ${unit}`.trim().length > 9) heroValue.classList.add('long');
+      heroValue.textContent = `0${unit ? ` ${unit}` : ''}`;
+    }
+    const heroLabel = document.createElement('span');
+    heroLabel.className = 'recap-hero-label';
+    heroLabel.textContent = slideData.hero.label || '';
+    heroBox.append(heroValue,heroLabel);
+  }
   const grid = document.createElement('div');
   grid.className = 'recap-metric-grid';
   slideData.metrics.forEach(metric => grid.appendChild(makeRecapMetric(metric)));
-  slide.append(head,grid);
+  slide.append(head);
+  if(heroBox) slide.appendChild(heroBox);
+  if(slideData.metrics.length) slide.appendChild(grid);
   if(slideData.details?.length){
     const details = document.createElement('div');
     details.className = 'recap-details';
