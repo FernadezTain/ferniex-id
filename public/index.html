@@ -1794,19 +1794,19 @@ body{background:var(--page-bg);color:var(--ink);}
 .nav-group-label,.field-label,.api-outage-label,.overview-subscription-kicker,.subscription-status-eyebrow,.udg-state-kicker,.game-stats-kicker{color:var(--muted);}
 .panel-title,.plan-title,.stat-label,.game-name,.profile-name,.post-author-name{font-weight:600;}
 .modal-box{border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.1);}
-html[data-theme="noir"] .overview-subscription-kicker,
-html[data-theme="noir"] .overview-account-label,
-html[data-theme="noir"] .plan-badge:not(.pro),
-html[data-theme="noir"] .pill:not(.pill-green):not(.pill-red):not(.pill-amber),
-html[data-theme="noir"] .api-outage-label{color:var(--muted);}
-html[data-theme="noir"] .overview-subscription-title,
-html[data-theme="noir"] .overview-account-value,
-html[data-theme="noir"] .api-outage-title,
-html[data-theme="noir"] .api-outage-description,
-html[data-theme="noir"] .subscription-status-title{color:var(--ink);}
-html[data-theme="noir"] .overview-subscription-desc,
-html[data-theme="noir"] .subscription-status-desc{color:var(--muted);}
-html[data-theme="noir"] .field-input::placeholder{color:var(--muted);}
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .overview-subscription-kicker,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .overview-account-label,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .plan-badge:not(.pro),
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .pill:not(.pill-green):not(.pill-red):not(.pill-amber),
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .api-outage-label{color:var(--muted);}
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .overview-subscription-title,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .overview-account-value,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .api-outage-title,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .api-outage-description,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .subscription-status-title{color:var(--ink);}
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .overview-subscription-desc,
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .subscription-status-desc{color:var(--muted);}
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .field-input::placeholder{color:var(--muted);}
 body{position:relative;isolation:isolate;}
 body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gradient(ellipse at 18% 22%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 34%),radial-gradient(ellipse at 78% 24%,color-mix(in srgb,var(--blob-sage) 13%,transparent),transparent 32%),radial-gradient(ellipse at 72% 78%,color-mix(in srgb,#d7b982 13%,transparent),transparent 38%);transform:translate3d(-1.5%,0,0) scale(1.02);animation:ambientFlow 26s cubic-bezier(.45,0,.55,1) infinite alternate;pointer-events:none;}
 .page,.footer-legal{position:relative;z-index:1;}
@@ -2036,6 +2036,72 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
 .tp-check::after{content:'';position:absolute;left:50%;top:48%;width:9px;height:5px;margin:-3px 0 0 -4.5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);}
 .theme-option.active .tp-check{opacity:1;transform:scale(1);}
 
+.appearance-launch{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--field);color:var(--ink);text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s;}
+.appearance-launch:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--card);}
+.appearance-launch-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);}
+.appearance-art-icon{display:block;width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.appearance-launch-copy{flex:1;min-width:0;}
+.appearance-launch-copy strong{display:block;font-size:.92rem;font-weight:750;}
+.appearance-launch-copy span{display:block;margin-top:3px;color:var(--muted);font-size:.76rem;line-height:1.4;}
+.appearance-launch-arrow{color:var(--muted);font-size:1.2rem;}
+.modal-overlay.appearance-modal-active{background:rgba(12,13,15,.62);backdrop-filter:blur(12px);}
+.modal-overlay.appearance-modal-active .modal-box{width:min(760px,100%);max-width:760px;padding:clamp(1rem,3vw,1.8rem);border:1px solid color-mix(in srgb,var(--ink) 10%,var(--line));border-radius:26px;box-shadow:0 36px 100px -35px rgba(0,0,0,.68);}
+.appearance-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.2rem;}
+.appearance-heading{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+.appearance-heading-icon{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,var(--card)),color-mix(in srgb,var(--blob-sage) 17%,var(--card)));color:var(--accent);}
+.appearance-eyebrow{color:var(--muted);font-size:.65rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;}
+.appearance-modal-title{margin:.12rem 0 0;font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;letter-spacing:-.04em;}
+.appearance-close{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:13px;background:var(--field);color:var(--muted);font-size:1.3rem;cursor:pointer;transition:color .18s,background .18s,transform .18s;}
+.appearance-close:hover{transform:rotate(5deg);background:var(--card);color:var(--ink);}
+.appearance-intro{margin:-.55rem 0 1.3rem;color:var(--muted);font-size:.8rem;line-height:1.55;}
+.appearance-section{margin-top:1.25rem;}
+.appearance-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:.75rem;}
+.appearance-section-title{font-size:.88rem;font-weight:800;}
+.appearance-section-note{margin-top:3px;color:var(--muted);font-size:.7rem;}
+.appearance-theme-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-height:min(42vh,350px);padding:2px 3px 8px;overflow:auto;}
+.appearance-theme-grid .theme-option{gap:7px;padding:7px 7px 9px;border-radius:14px;}
+.appearance-theme-grid .theme-preview{aspect-ratio:16/10;padding:5px;border-radius:9px;}
+.appearance-theme-grid .theme-name{font-size:.72rem;}
+.appearance-accent-layout{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--field);}
+.appearance-color-picker{position:relative;display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;overflow:hidden;border:3px solid var(--card);border-radius:15px;background:var(--swatch,var(--accent));color:#fff;font-size:1.05rem;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.45);box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 24%,transparent);cursor:pointer;transition:transform .18s,box-shadow .18s;}
+.appearance-color-picker::before{position:absolute;inset:0;border-radius:11px;background:linear-gradient(145deg,rgba(255,255,255,.3),transparent 58%);content:'';pointer-events:none;}
+.appearance-color-picker:hover{transform:translateY(-1px);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent);}
+.appearance-color-picker:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.appearance-picker-popover{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--field) 75%,var(--card));box-shadow:0 12px 30px -20px rgba(0,0,0,.55);}
+.appearance-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;}
+.appearance-picker-head strong{font-size:.76rem;}
+.appearance-picker-head span{color:var(--muted);font-size:.65rem;}
+.appearance-picker-controls{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:12px;}
+.appearance-saturation-pad{position:relative;height:148px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;background-color:hsl(var(--picker-hue,0) 100% 50%);background-image:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,rgba(255,255,255,0));cursor:crosshair;touch-action:none;}
+.appearance-picker-cursor{position:absolute;left:50%;top:50%;width:17px;height:17px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none;}
+.appearance-hue-rail{position:relative;height:148px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:9px;background:linear-gradient(to top,#f00 0%,#ff0 16.6%,#0f0 33.3%,#0ff 50%,#00f 66.6%,#f0f 83.3%,#f00 100%);cursor:ns-resize;touch-action:none;}
+.appearance-hue-thumb{position:absolute;left:50%;top:0;width:22px;height:8px;border:2px solid #fff;border-radius:6px;background:transparent;box-shadow:0 1px 4px rgba(0,0,0,.55);transform:translate(-50%,-50%);pointer-events:none;}
+.appearance-picker-footer{display:flex;align-items:center;gap:9px;margin-top:12px;}
+.appearance-picker-color{width:28px;height:28px;flex:0 0 28px;border:2px solid var(--card);border-radius:9px;background:var(--accent);box-shadow:0 0 0 1px var(--line);}
+.appearance-hex-field{display:flex;align-items:center;gap:7px;min-width:0;padding:0 10px;border:1px solid var(--field-border);border-radius:10px;background:var(--card);color:var(--muted);font-size:.64rem;font-weight:800;letter-spacing:.07em;}
+.appearance-hex-field input{width:82px;padding:9px 0;border:0;outline:0;background:transparent;color:var(--ink);font:700 .72rem ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;}
+.appearance-picker-reset{margin-left:auto;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);font:700 .65rem 'Instrument Sans',sans-serif;cursor:pointer;transition:color .18s,border-color .18s,background .18s;}
+.appearance-picker-reset:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--card));color:var(--accent);}
+.appearance-accent-copy{flex:1;min-width:0;}
+.appearance-accent-copy strong{display:block;font-size:.8rem;}
+.appearance-accent-copy span{display:block;margin-top:3px;color:var(--muted);font-size:.7rem;}
+.appearance-accent-value{padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);font:700 .68rem ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;}
+.appearance-accent-swatches{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;}
+.appearance-accent-swatch{position:relative;width:42px;height:34px;overflow:hidden;border:2px solid color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px;background:var(--swatch);box-shadow:0 3px 8px -5px rgba(0,0,0,.55);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;}
+.appearance-accent-swatch::before{position:absolute;inset:0;border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.24),transparent 58%);content:'';pointer-events:none;}
+.appearance-accent-swatch:hover{transform:translateY(-2px);box-shadow:0 6px 12px -6px color-mix(in srgb,var(--swatch) 70%,transparent);}
+.appearance-accent-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.appearance-accent-swatch.active{border-color:var(--card);box-shadow:0 0 0 2px var(--swatch),0 5px 12px -5px color-mix(in srgb,var(--swatch) 75%,transparent);}
+.appearance-accent-swatch.active::after{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.78rem;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.62);content:'✓';}
+.appearance-live-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:1rem;padding:13px 15px;border:1px solid var(--line);border-radius:15px;background:var(--card);}
+.appearance-live-copy{min-width:0;}
+.appearance-live-copy strong{display:block;font-size:.76rem;}
+.appearance-live-copy span{display:block;margin-top:3px;color:var(--muted);font-size:.68rem;}
+.appearance-live-button{padding:8px 13px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-contrast);font:750 .7rem 'Instrument Sans',sans-serif;box-shadow:0 5px 13px color-mix(in srgb,var(--accent) 24%,transparent);}
+.appearance-modal-actions{display:flex;justify-content:flex-end;margin-top:1rem;}
+@media(max-width:620px){.appearance-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:36vh;}.appearance-modal-title{font-size:1.2rem;}.appearance-live-preview{align-items:flex-start;flex-direction:column;}.appearance-live-button{width:100%;}.appearance-saturation-pad,.appearance-hue-rail{height:128px;}}
+@media(prefers-reduced-motion:reduce){.appearance-launch,.appearance-close,.appearance-color-picker,.appearance-picker-reset,.appearance-accent-swatch,.appearance-theme-grid .theme-option{transition:none;}}
+
 /* --- список данных профиля --- */
 .pf-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--field);overflow:hidden;}
 .pf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 16px;}
@@ -2046,8 +2112,8 @@ body::before{position:fixed;inset:-18%;z-index:0;content:'';background:radial-gr
 .pf-row-login .btn{flex:0 0 auto;}
 .pf-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
 .pf-actions .btn{min-height:44px;padding:10px 20px;}
-html[data-theme="noir"] .pf-actions .btn-danger{border-color:color-mix(in srgb,var(--red) 55%,transparent);color:#e0766e;}
-html[data-theme="noir"] .pf-actions .btn-danger:hover{background:color-mix(in srgb,var(--red) 16%,transparent);}
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .pf-actions .btn-danger{border-color:color-mix(in srgb,var(--red) 55%,transparent);color:#e0766e;}
+html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[data-theme="forest"],[data-theme="plum"],[data-theme="burgundy"],[data-theme="ocean"]) .pf-actions .btn-danger:hover{background:color-mix(in srgb,var(--red) 16%,transparent);}
 
 /* --- телефоны --- */
 @media(max-width:620px){
@@ -2810,10 +2876,14 @@ html[data-theme="noir"] .pf-actions .btn-danger:hover{background:color-mix(in sr
 
         <div class="panel pf-panel">
           <div class="pf-panel-head">
-            <div class="pf-panel-title">Цвет интерфейса</div>
-            <div class="pf-panel-sub">Выберите оформление — оно применится ко всему сервису</div>
+            <div class="pf-panel-title">Оформление</div>
+            <div class="pf-panel-sub">Темы интерфейса и акцентные цвета</div>
           </div>
-          <div class="theme-grid" id="pfThemeSwatches" role="radiogroup" aria-label="Цвет интерфейса"></div>
+          <button type="button" class="appearance-launch" id="pfAppearanceBtn" aria-haspopup="dialog">
+            <span class="appearance-launch-icon" aria-hidden="true"><svg class="appearance-art-icon" viewBox="0 0 32 32"><path d="M16 3.8C9.2 3.8 3.8 8.7 3.8 15c0 6.4 5.1 11.5 11.5 11.5h2.2a3 3 0 0 0 2.1-5.1 1.6 1.6 0 0 1 1.1-2.7h2.1a5.4 5.4 0 0 0 5.4-5.4C28.2 8.1 22.8 3.8 16 3.8Z"/><circle cx="10" cy="14" r="1.15"/><circle cx="13.5" cy="9.5" r="1.15"/><circle cx="19" cy="9" r="1.15"/><path d="m18 19.2 7.3-7.3a1.85 1.85 0 0 1 2.6 2.6l-7.3 7.3-3.2.7.6-3.3Z"/><path d="m18 19.2 2.6 2.6"/></svg></span>
+            <span class="appearance-launch-copy"><strong>Настроить оформление</strong><span id="pfAppearanceSummary">Выберите тему и цвет акцента</span></span>
+            <span class="appearance-launch-arrow" aria-hidden="true">›</span>
+          </button>
         </div>
 
         <div class="panel pf-panel">
@@ -2903,16 +2973,38 @@ let exchangeChartScrollRatio = 1;
 
 /* ---------- цветовые темы интерфейса ---------- */
 const THEME_STORE_KEY = 'fid_theme';
+const ACCENT_STORE_KEY = 'fid_accent_color';
 const THEME_PRESETS = {
-  cream: { label:'Кремовая', swatch:'#b64f3f', accent:'#b64f3f', bg:'#f6f5f1', pageBg:'#f6f5f1', card:'#fffefa', cardGlow:'#e7e4dc', ink:'#242320', inkContrast:'#ffffff', muted:'#65635e', field:'#f2f1ec', fieldBorder:'#e4e2db', line:'#e8e6e0', blobPink:'#b64f3f', blobSage:'#7a8a74' },
-  noir:  { label:'Чёрная',   swatch:'#141516', accent:'#a34739', bg:'#141516', pageBg:'#141516', card:'#1c1d1e', cardGlow:'#242526', ink:'#f1f0eb', inkContrast:'#171819', muted:'#aaa9a2', field:'#242526', fieldBorder:'#353637', line:'#303132', blobPink:'#a34739', blobSage:'#8b9b84' },
-  stone: { label:'Серая',    swatch:'#566b75', accent:'#566b75', bg:'#f1f3f3', pageBg:'#f1f3f3', card:'#ffffff', cardGlow:'#e1e5e5', ink:'#202526', inkContrast:'#ffffff', muted:'#626a6b', field:'#e9eded', fieldBorder:'#d9dfdf', line:'#e0e5e5', blobPink:'#566b75', blobSage:'#778b7f' },
-  sage:  { label:'Зелёная',  swatch:'#58734f', accent:'#58734f', bg:'#f2f4ef', pageBg:'#f2f4ef', card:'#fffefa', cardGlow:'#e2e8dc', ink:'#222720', inkContrast:'#ffffff', muted:'#626b5d', field:'#e9ede5', fieldBorder:'#dce3d6', line:'#e2e7dd', blobPink:'#58734f', blobSage:'#849678' }
+  cream:    { label:'Кремовая', swatch:'#b64f3f', accent:'#b64f3f', bg:'#f6f5f1', pageBg:'#f6f5f1', card:'#fffefa', cardGlow:'#e7e4dc', ink:'#242320', inkContrast:'#ffffff', muted:'#65635e', field:'#f2f1ec', fieldBorder:'#e4e2db', line:'#e8e6e0', blobPink:'#b64f3f', blobSage:'#7a8a74' },
+  noir:     { label:'Чёрная', swatch:'#141516', accent:'#a34739', bg:'#141516', pageBg:'#141516', card:'#1c1d1e', cardGlow:'#242526', ink:'#f1f0eb', inkContrast:'#171819', muted:'#aaa9a2', field:'#242526', fieldBorder:'#353637', line:'#303132', blobPink:'#a34739', blobSage:'#8b9b84' },
+  stone:    { label:'Серая', swatch:'#566b75', accent:'#566b75', bg:'#f1f3f3', pageBg:'#f1f3f3', card:'#ffffff', cardGlow:'#e1e5e5', ink:'#202526', inkContrast:'#ffffff', muted:'#626a6b', field:'#e9eded', fieldBorder:'#d9dfdf', line:'#e0e5e5', blobPink:'#566b75', blobSage:'#778b7f' },
+  sage:     { label:'Зелёная', swatch:'#58734f', accent:'#58734f', bg:'#f2f4ef', pageBg:'#f2f4ef', card:'#fffefa', cardGlow:'#e2e8dc', ink:'#222720', inkContrast:'#ffffff', muted:'#626b5d', field:'#e9ede5', fieldBorder:'#dce3d6', line:'#e2e7dd', blobPink:'#58734f', blobSage:'#849678' },
+  midnight: { label:'Полночь', swatch:'#171b2a', accent:'#7788e8', bg:'#11131c', pageBg:'#11131c', card:'#191c29', cardGlow:'#24283a', ink:'#f0f1fa', inkContrast:'#11131c', muted:'#a3a8bb', field:'#202333', fieldBorder:'#32364b', line:'#2b2f42', blobPink:'#7788e8', blobSage:'#70b6a0' },
+  graphite: { label:'Графит', swatch:'#242629', accent:'#d28d65', bg:'#191a1c', pageBg:'#191a1c', card:'#222427', cardGlow:'#2d3034', ink:'#f1f0ed', inkContrast:'#171819', muted:'#aaa9a5', field:'#2a2c30', fieldBorder:'#3a3d42', line:'#34373b', blobPink:'#d28d65', blobSage:'#8ea18d' },
+  forest:   { label:'Лесная', swatch:'#17251f', accent:'#73b28a', bg:'#111a16', pageBg:'#111a16', card:'#19241e', cardGlow:'#24332b', ink:'#eff5ef', inkContrast:'#101713', muted:'#a0b0a5', field:'#202d25', fieldBorder:'#34483b', line:'#2d3d33', blobPink:'#73b28a', blobSage:'#90b379' },
+  plum:     { label:'Сливовая', swatch:'#251b2c', accent:'#bd83d6', bg:'#18131d', pageBg:'#18131d', card:'#231b29', cardGlow:'#30243a', ink:'#f4edf6', inkContrast:'#17111b', muted:'#b2a4b8', field:'#2c2232', fieldBorder:'#403246', line:'#382c3e', blobPink:'#bd83d6', blobSage:'#83b9a5' },
+  burgundy: { label:'Бордовая', swatch:'#2b191c', accent:'#e17c82', bg:'#1b1215', pageBg:'#1b1215', card:'#27191d', cardGlow:'#382126', ink:'#f7edef', inkContrast:'#1a1013', muted:'#b7a3a7', field:'#302126', fieldBorder:'#493036', line:'#3e292f', blobPink:'#e17c82', blobSage:'#8fb39a' },
+  ocean:    { label:'Океан', swatch:'#14232c', accent:'#58b6d2', bg:'#101a20', pageBg:'#101a20', card:'#17242c', cardGlow:'#21343e', ink:'#edf5f7', inkContrast:'#10171b', muted:'#9eb1b9', field:'#1e2d36', fieldBorder:'#30434d', line:'#2a3a43', blobPink:'#58b6d2', blobSage:'#75b99e' }
 };
+const ACCENT_SWATCHES = ['#b64f3f','#e27658','#d18b3e','#b59a43','#5b9870','#439a9b','#6285d6','#9874cf','#c76b9a'];
+function isValidAccent(value){ return /^#[\da-f]{6}$/i.test(String(value || '')); }
+function getAccentContrast(hex){
+  const channels = hex.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16) / 255);
+  const luminance = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4).reduce((sum, value, index) => sum + value * [0.2126,0.7152,0.0722][index], 0);
+  const whiteContrast = 1.05 / (luminance + .05);
+  const darkContrast = (luminance + .05) / .05;
+  return whiteContrast >= darkContrast ? '#ffffff' : '#171819';
+}
+function getCurrentAccent(key = document.documentElement.dataset.theme || 'cream'){
+  const saved = localStorage.getItem(ACCENT_STORE_KEY);
+  return isValidAccent(saved) ? saved : (THEME_PRESETS[key] || THEME_PRESETS.cream).accent;
+}
 function applyTheme(key){
   const t = THEME_PRESETS[key] || THEME_PRESETS.cream;
+  const activeKey = THEME_PRESETS[key] ? key : 'cream';
+  const accent = getCurrentAccent(activeKey);
   const r = document.documentElement.style;
-  document.documentElement.dataset.theme = THEME_PRESETS[key] ? key : 'cream';
+  document.documentElement.dataset.theme = activeKey;
   r.setProperty('--bg', t.bg);
   r.setProperty('--page-bg', t.pageBg);
   r.setProperty('--card-bg', t.card);
@@ -2920,24 +3012,27 @@ function applyTheme(key){
   r.setProperty('--card-glow-color', t.cardGlow);
   r.setProperty('--ink', t.ink);
   r.setProperty('--ink-contrast', t.inkContrast || '#ffffff');
-  r.setProperty('--accent', t.accent);
-  r.setProperty('--accent-contrast', '#ffffff');
+  r.setProperty('--accent', accent);
+  r.setProperty('--accent-contrast', getAccentContrast(accent));
   r.setProperty('--muted', t.muted);
   r.setProperty('--field', t.field);
   r.setProperty('--field-border', t.fieldBorder);
   r.setProperty('--line', t.line);
-  r.setProperty('--blob-pink', t.blobPink);
+  r.setProperty('--blob-pink', accent);
   r.setProperty('--blob-sage', t.blobSage);
   document.querySelectorAll('.theme-option').forEach(sw => {
-    const on = sw.dataset.theme === key;
+    const on = sw.dataset.theme === activeKey;
     sw.classList.toggle('active', on);
     sw.setAttribute('aria-checked', on ? 'true' : 'false');
   });
+  updateAppearanceSummary(activeKey, accent);
 }
 async function setProfileTheme(key){
   if(!THEME_PRESETS[key]) return;
   applyTheme(key);
   localStorage.setItem(THEME_STORE_KEY, key);
+  renderAppearanceThemes();
+  renderAccentControls();
   if(!currentUser) return;
   currentUser.theme = key;
   try{
@@ -2946,6 +3041,18 @@ async function setProfileTheme(key){
       body: JSON.stringify({ userId: currentUser.id, theme: key })
     });
   } catch(e){}
+}
+function setAccentColor(color){
+  if(color){
+    if(!isValidAccent(color)) return;
+    localStorage.setItem(ACCENT_STORE_KEY, color.toLowerCase());
+  } else localStorage.removeItem(ACCENT_STORE_KEY);
+  applyTheme(document.documentElement.dataset.theme || 'cream');
+  syncAppearanceAccentControls();
+}
+function updateAppearanceSummary(themeKey, accent){
+  const summary = $('pfAppearanceSummary');
+  if(summary) summary.textContent = `${(THEME_PRESETS[themeKey] || THEME_PRESETS.cream).label} · ${accent.toUpperCase()}`;
 }
 // применяем сохранённую тему сразу, ещё до входа, чтобы не было "мигания"
 applyTheme(localStorage.getItem(THEME_STORE_KEY) || 'cream');
@@ -2986,7 +3093,7 @@ function escapeHtml(s){
 function closeModal(){
   const modal = $('genericModal');
   if(modal.classList.contains('api-key-tester-active')) apiKeyTesterState = null;
-  modal.classList.remove('api-log-detail-active','api-key-tester-active');
+  modal.classList.remove('api-log-detail-active','api-key-tester-active','appearance-modal-active');
   if(modal.classList.contains('game-details-active')){
     if(modal.classList.contains('game-details-closing')) return;
     modal.classList.add('game-details-closing');
@@ -2997,20 +3104,20 @@ function closeModal(){
     }, 180);
     return;
   }
-  modal.classList.remove('active','confirm-active','author-active','game-details-active','game-details-closing');
+  modal.classList.remove('active','confirm-active','author-active','game-details-active','game-details-closing','appearance-modal-active');
   $('genericModalBox').innerHTML = '';
 }
 function openModal(html){
   clearTimeout(gameModalCloseTimer);
   gameModalCloseTimer = null;
   const modal = $('genericModal');
-  modal.classList.remove('confirm-active','author-active','game-details-active','game-details-closing','api-log-detail-active');
+  modal.classList.remove('confirm-active','author-active','game-details-active','game-details-closing','api-log-detail-active','appearance-modal-active');
   $('genericModalBox').innerHTML = html;
   modal.classList.add('active');
 }
 $('genericModal').addEventListener('click', e => { if(e.target === $('genericModal')) closeModal(); });
 document.addEventListener('keydown', event => {
-  if(event.key === 'Escape' && ($('genericModal').classList.contains('game-details-active') || $('genericModal').classList.contains('api-key-tester-active'))) closeModal();
+  if(event.key === 'Escape' && ($('genericModal').classList.contains('game-details-active') || $('genericModal').classList.contains('api-key-tester-active') || $('genericModal').classList.contains('appearance-modal-active'))) closeModal();
 });
 
 function confirmModal(message, opts){
@@ -4586,12 +4693,17 @@ function renderProfile(){
 
 /* ---------- свотчи тем в профиле ---------- */
 function renderThemeSwatches(){
-  const cur = currentUser?.theme || localStorage.getItem(THEME_STORE_KEY) || 'cream';
-  const wrap = $('pfThemeSwatches');
-  // мини-превью строится из реальных цветов темы, поэтому всегда совпадает с интерфейсом
+  const key = currentUser?.theme || localStorage.getItem(THEME_STORE_KEY) || 'cream';
+  updateAppearanceSummary(key, getCurrentAccent(key));
+}
+function renderAppearanceThemes(){
+  const current = document.documentElement.dataset.theme || 'cream';
+  const accent = getCurrentAccent(current);
+  const wrap = $('appearanceThemeSwatches');
+  if(!wrap) return;
   wrap.innerHTML = Object.entries(THEME_PRESETS).map(([key, t]) => `
-    <button type="button" class="theme-option${key===cur?' active':''}" data-theme="${key}" role="radio" aria-checked="${key===cur}" title="${t.label}">
-      <span class="theme-preview" style="--tp-bg:${t.bg};--tp-card:${t.card};--tp-ink:${t.ink};--tp-muted:${t.muted};--tp-line:${t.line};--tp-accent:${t.accent};">
+    <button type="button" class="theme-option${key===current?' active':''}" data-theme="${key}" role="radio" aria-checked="${key===current}" title="${t.label}">
+      <span class="theme-preview" style="--tp-bg:${t.bg};--tp-card:${t.card};--tp-ink:${t.ink};--tp-muted:${t.muted};--tp-line:${t.line};--tp-accent:${accent};">
         <span class="tp-side"><i></i><i></i><i></i></span>
         <span class="tp-main">
           <span class="tp-card"><b></b><em></em></span>
@@ -4605,6 +4717,152 @@ function renderThemeSwatches(){
     sw.addEventListener('click', () => setProfileTheme(sw.dataset.theme));
   });
 }
+function renderAccentControls(){
+  const wrap = $('appearanceAccentSwatches');
+  if(!wrap) return;
+  const current = getCurrentAccent();
+  wrap.innerHTML = `<button type="button" class="appearance-accent-swatch${localStorage.getItem(ACCENT_STORE_KEY) ? '' : ' active'}" data-accent="" title="Цвет темы по умолчанию" aria-label="Цвет темы по умолчанию" style="--swatch:conic-gradient(#e27658,#d18b3e,#5b9870,#439a9b,#6285d6,#9874cf,#c76b9a,#e27658)"></button>` + ACCENT_SWATCHES.map(color => `
+    <button type="button" class="appearance-accent-swatch${color.toLowerCase()===current.toLowerCase() && localStorage.getItem(ACCENT_STORE_KEY) ? ' active' : ''}" data-accent="${color}" title="${color}" aria-label="Акцентный цвет ${color}" style="--swatch:${color}"></button>`).join('');
+  wrap.querySelectorAll('[data-accent]').forEach(swatch => swatch.addEventListener('click', () => setAccentColor(swatch.dataset.accent)));
+  syncAppearanceAccentControls();
+}
+function hexToHsv(hex){
+  const [r,g,b] = hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16)/255);
+  const max = Math.max(r,g,b), min = Math.min(r,g,b), delta = max-min;
+  let hue = 0;
+  if(delta){
+    if(max===r) hue = 60*(((g-b)/delta)%6);
+    else if(max===g) hue = 60*((b-r)/delta+2);
+    else hue = 60*((r-g)/delta+4);
+  }
+  return { h:(hue+360)%360, s:max ? delta/max : 0, v:max };
+}
+function hsvToHex({h,s,v}){
+  const chroma = v*s;
+  const x = chroma*(1-Math.abs((h/60)%2-1));
+  const offset = v-chroma;
+  const rgb = h<60 ? [chroma,x,0] : h<120 ? [x,chroma,0] : h<180 ? [0,chroma,x] : h<240 ? [0,x,chroma] : h<300 ? [x,0,chroma] : [chroma,0,x];
+  return '#'+rgb.map(value => Math.round((value+offset)*255).toString(16).padStart(2,'0')).join('');
+}
+let appearanceColorHsv = {h:0,s:0,v:0};
+function syncAppearanceAccentControls(){
+  const current = getCurrentAccent();
+  const stored = localStorage.getItem(ACCENT_STORE_KEY);
+  const toggle = $('appearancePickerToggle');
+  const wrap = $('appearanceAccentSwatches');
+  if(!toggle || !wrap) return;
+  appearanceColorHsv = hexToHsv(current);
+  toggle.style.setProperty('--swatch',current);
+  $('appearanceAccentValue').textContent = current.toUpperCase();
+  $('appearanceHexInput').value = current.toUpperCase();
+  $('appearancePickerColor').style.background = current;
+  $('appearanceSaturationPad').style.setProperty('--picker-hue',appearanceColorHsv.h);
+  $('appearancePickerCursor').style.left = `${appearanceColorHsv.s*100}%`;
+  $('appearancePickerCursor').style.top = `${(1-appearanceColorHsv.v)*100}%`;
+  $('appearanceHueThumb').style.top = `${(1-appearanceColorHsv.h/360)*100}%`;
+  $('appearanceHueRail').setAttribute('aria-valuenow',String(Math.round(appearanceColorHsv.h)));
+  $('appearanceSaturationPad').setAttribute('aria-valuetext',`${Math.round(appearanceColorHsv.s*100)}% насыщенности, ${Math.round(appearanceColorHsv.v*100)}% яркости`);
+  wrap.querySelectorAll('[data-accent]').forEach(swatch => {
+    const active = stored ? swatch.dataset.accent.toLowerCase()===current.toLowerCase() : swatch.dataset.accent==='';
+    swatch.classList.toggle('active',active);
+    swatch.setAttribute('aria-pressed',String(active));
+  });
+}
+function setupCustomAccentPicker(){
+  const pad = $('appearanceSaturationPad');
+  const hueRail = $('appearanceHueRail');
+  const popover = $('appearancePickerPopover');
+  const toggle = $('appearancePickerToggle');
+  const updateFromPointer = (element,event) => {
+    const rect = element.getBoundingClientRect();
+    const ratio = Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+    if(element===pad){
+      appearanceColorHsv.s = Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+      appearanceColorHsv.v = 1-ratio;
+    } else appearanceColorHsv.h = (1-ratio)*360;
+    setAccentColor(hsvToHex(appearanceColorHsv));
+  };
+  toggle.addEventListener('click',() => {
+    popover.hidden = !popover.hidden;
+    toggle.setAttribute('aria-expanded',String(!popover.hidden));
+  });
+  [pad,hueRail].forEach(element => {
+    element.addEventListener('pointerdown',event => {
+      event.preventDefault();
+      element.setPointerCapture(event.pointerId);
+      updateFromPointer(element,event);
+    });
+    element.addEventListener('pointermove',event => {
+      if(event.buttons) updateFromPointer(element,event);
+    });
+    element.addEventListener('keydown',event => {
+      const step = event.shiftKey ? .1 : .02;
+      if(element===pad){
+        if(event.key==='ArrowRight') appearanceColorHsv.s = Math.min(1,appearanceColorHsv.s+step);
+        else if(event.key==='ArrowLeft') appearanceColorHsv.s = Math.max(0,appearanceColorHsv.s-step);
+        else if(event.key==='ArrowUp') appearanceColorHsv.v = Math.min(1,appearanceColorHsv.v+step);
+        else if(event.key==='ArrowDown') appearanceColorHsv.v = Math.max(0,appearanceColorHsv.v-step);
+        else return;
+      } else {
+        if(event.key==='ArrowUp' || event.key==='ArrowRight') appearanceColorHsv.h = (appearanceColorHsv.h+1)%360;
+        else if(event.key==='ArrowDown' || event.key==='ArrowLeft') appearanceColorHsv.h = (appearanceColorHsv.h+359)%360;
+        else return;
+      }
+      event.preventDefault();
+      setAccentColor(hsvToHex(appearanceColorHsv));
+    });
+  });
+  $('appearanceHexInput').addEventListener('input',event => {
+    if(isValidAccent(event.target.value)) setAccentColor(event.target.value);
+  });
+  $('appearanceHexInput').addEventListener('change',event => {
+    if(!isValidAccent(event.target.value)) syncAppearanceAccentControls();
+  });
+  $('appearancePickerReset').addEventListener('click',() => setAccentColor(''));
+}
+function openAppearanceSettings(){
+  openModal(`
+    <div class="appearance-head">
+      <div class="appearance-heading"><span class="appearance-heading-icon" aria-hidden="true"><svg class="appearance-art-icon" viewBox="0 0 32 32"><path d="M16 3.8C9.2 3.8 3.8 8.7 3.8 15c0 6.4 5.1 11.5 11.5 11.5h2.2a3 3 0 0 0 2.1-5.1 1.6 1.6 0 0 1 1.1-2.7h2.1a5.4 5.4 0 0 0 5.4-5.4C28.2 8.1 22.8 3.8 16 3.8Z"/><circle cx="10" cy="14" r="1.15"/><circle cx="13.5" cy="9.5" r="1.15"/><circle cx="19" cy="9" r="1.15"/><path d="m18 19.2 7.3-7.3a1.85 1.85 0 0 1 2.6 2.6l-7.3 7.3-3.2.7.6-3.3Z"/><path d="m18 19.2 2.6 2.6"/></svg></span><div><div class="appearance-eyebrow">Персонализация</div><h2 class="appearance-modal-title">Оформление</h2></div></div>
+      <button type="button" class="appearance-close" id="appearanceCloseBtn" aria-label="Закрыть">×</button>
+    </div>
+    <p class="appearance-intro">Настройте внешний вид FernieID: выберите готовую тему и подберите акцентный цвет для кнопок и важных элементов.</p>
+    <section class="appearance-section">
+      <div class="appearance-section-head"><div><div class="appearance-section-title">Темы интерфейса</div><div class="appearance-section-note">Выбор применяется сразу</div></div></div>
+      <div class="theme-grid appearance-theme-grid" id="appearanceThemeSwatches" role="radiogroup" aria-label="Темы интерфейса"></div>
+    </section>
+    <section class="appearance-section">
+      <div class="appearance-section-head"><div><div class="appearance-section-title">Акцентный цвет</div><div class="appearance-section-note">Цвет ссылок, кнопок и выделений</div></div></div>
+      <div class="appearance-accent-layout">
+        <button type="button" class="appearance-color-picker" id="appearancePickerToggle" aria-label="Открыть палитру своего цвета" aria-expanded="false">✦</button>
+        <div class="appearance-accent-copy"><strong>Свой цвет</strong><span>Нажмите на палитру или выберите готовый оттенок</span></div>
+        <span class="appearance-accent-value" id="appearanceAccentValue">#B64F3F</span>
+      </div>
+      <div class="appearance-picker-popover" id="appearancePickerPopover" hidden>
+        <div class="appearance-picker-head"><strong>Настройте оттенок</strong><span>Изменения применяются сразу</span></div>
+        <div class="appearance-picker-controls">
+          <div class="appearance-saturation-pad" id="appearanceSaturationPad" role="slider" tabindex="0" aria-label="Насыщенность и яркость" aria-valuemin="0" aria-valuemax="100"><span class="appearance-picker-cursor" id="appearancePickerCursor"></span></div>
+          <div class="appearance-hue-rail" id="appearanceHueRail" role="slider" tabindex="0" aria-label="Цветовой тон" aria-valuemin="0" aria-valuemax="360"><span class="appearance-hue-thumb" id="appearanceHueThumb"></span></div>
+        </div>
+        <div class="appearance-picker-footer">
+          <span class="appearance-picker-color" id="appearancePickerColor" aria-hidden="true"></span>
+          <label class="appearance-hex-field">HEX<input type="text" id="appearanceHexInput" value="#B64F3F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX-код цвета"></label>
+          <button type="button" class="appearance-picker-reset" id="appearancePickerReset">По теме</button>
+        </div>
+      </div>
+      <div class="appearance-accent-swatches" id="appearanceAccentSwatches" aria-label="Готовые акцентные цвета"></div>
+    </section>
+    <div class="appearance-live-preview"><div class="appearance-live-copy"><strong>Так будет выглядеть акцент</strong><span>Изменения уже применены к интерфейсу</span></div><button type="button" class="appearance-live-button">Пример кнопки</button></div>
+    <div class="appearance-modal-actions"><button type="button" class="btn btn-dark" id="appearanceDoneBtn">Готово</button></div>
+  `);
+  $('genericModal').classList.add('appearance-modal-active');
+  renderAppearanceThemes();
+  renderAccentControls();
+  $('appearanceCloseBtn').addEventListener('click', closeModal);
+  $('appearanceDoneBtn').addEventListener('click', closeModal);
+  setupCustomAccentPicker();
+}
+$('pfAppearanceBtn').addEventListener('click', openAppearanceSettings);
 
 /* ---------- загрузка аватара / баннера ---------- */
 function fileToDataUrl(file){
