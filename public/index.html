@@ -2067,6 +2067,64 @@ html[data-theme="noir"] .pf-actions .btn-danger:hover{background:color-mix(in sr
   .pf-row-login .pf-row-value{width:100%;justify-content:space-between;}
 }
 @media(prefers-reduced-motion:reduce){.theme-option,.tp-check{transition:none;}}
+
+/* ================= FIX: нижняя панель на телефонах/планшетах ================= */
+/* футер (z-index:1, позже в DOM) перекрывал панель, т.к. #dash-page тоже z-index:1 — опускаем футер и даём ему отступ под панель */
+.mobile-tabbar{background:color-mix(in srgb,var(--card) 94%,transparent);}
+@media(max-width:900px){
+  .footer-legal{z-index:0;padding-bottom:calc(110px + var(--app-safe-bottom));}
+}
+
+/* ================= ИТОГИ ГОДА: фиксированный размер окна и читаемый вид ================= */
+.recap-section .recap-stage{--recap-h:clamp(600px,calc(100dvh - 190px),680px);height:var(--recap-h);min-height:0;}
+.recap-section .recap-cover,.recap-section .recap-viewer,.recap-section .recap-unlinked{height:100%;min-height:0;}
+.recap-section .recap-viewer{padding:clamp(.8rem,2.4vw,1.4rem);}
+.recap-section .recap-viewer #recapSlideMount{flex:1 1 0;min-height:0;}
+.recap-section .recap-slide{
+  --recap-surface:color-mix(in srgb,#ffffff 76%,var(--recap-wash));
+  --recap-label:color-mix(in srgb,var(--recap-ink) 82%,var(--recap-wash));
+  --recap-accent-text:color-mix(in srgb,var(--recap-accent) 62%,var(--recap-ink));
+  --recap-line:color-mix(in srgb,var(--recap-accent) 28%,transparent);
+  height:100%;min-height:0;justify-content:flex-start;gap:.85rem;
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;
+}
+.recap-section .recap-slide::-webkit-scrollbar{display:none;}
+.recap-section .recap-slide[data-skin="casino"]{
+  --recap-surface:rgba(255,255,255,.09);--recap-label:#ecdcae;--recap-accent-text:#f0cb6e;--recap-line:rgba(224,182,80,.32);
+}
+.recap-section .recap-slide-head{max-width:none;flex:0 0 auto;}
+.recap-section .recap-slide-copy{color:var(--recap-label);font-size:.88rem;}
+.recap-section .recap-slide-kicker{color:var(--recap-accent-text);}
+.recap-section .recap-metric-grid{margin-top:0;flex:0 0 auto;}
+.recap-section .recap-metric{background:var(--recap-surface);border:1px solid var(--recap-line);backdrop-filter:none;display:flex;flex-direction:column;justify-content:center;min-height:78px;}
+.recap-section .recap-metric:last-child:nth-child(odd){grid-column:1/-1;}
+.recap-section .recap-metric-value{color:var(--recap-ink);}
+.recap-section .recap-metric-label{color:var(--recap-label);font-size:.74rem;font-weight:600;}
+.recap-section .recap-details{margin:0;gap:.6rem;font-size:inherit;flex:0 0 auto;color:var(--recap-ink);}
+.recap-detail-card{display:grid;gap:.5rem;padding:.75rem .9rem;border:1px solid var(--recap-line);border-radius:14px;background:var(--recap-surface);}
+.recap-detail-title{color:var(--recap-accent-text);font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;}
+.recap-detail-cells{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:.6rem;}
+.recap-detail-cell{min-width:0;}
+.recap-detail-cell span{display:block;color:var(--recap-label);font-size:.72rem;font-weight:600;line-height:1.3;}
+.recap-detail-cell strong{display:block;margin-top:.15rem;color:var(--recap-ink);font-family:'Syne',sans-serif;font-size:clamp(.98rem,3.4vw,1.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.recap-highlight{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.85rem 1rem;border:1px solid var(--recap-line);border-radius:14px;background:color-mix(in srgb,var(--recap-accent) 16%,#ffffff);flex:0 0 auto;}
+.recap-highlight span{color:var(--recap-label);font-size:.78rem;font-weight:700;}
+.recap-highlight strong{color:var(--recap-ink);font-family:'Syne',sans-serif;font-size:clamp(1.1rem,4vw,1.45rem);font-weight:800;letter-spacing:-.04em;}
+.recap-section .recap-top-list{margin-top:0;flex:0 0 auto;}
+.recap-section .recap-top-row{background:var(--recap-surface);border-color:var(--recap-line);color:var(--recap-ink);font-size:.82rem;}
+.recap-section .recap-top-rank{background:color-mix(in srgb,var(--recap-accent) 20%,#ffffff);color:var(--recap-accent-text);}
+.recap-section .recap-top-count{color:var(--recap-accent-text);}
+.recap-section .recap-slide[data-skin="casino"] .recap-top-rank{background:rgba(224,182,80,.2);}
+.recap-section .recap-empty-note{margin-top:0;color:var(--recap-label);font-size:.82rem;background:var(--recap-surface);}
+@media(max-width:900px){
+  .recap-section .recap-stage{--recap-h:clamp(600px,calc(var(--tg-viewport-stable-height,100dvh) - var(--app-safe-top) - 150px),760px);height:var(--recap-h);min-height:0;}
+  .recap-section .recap-cover,.recap-section .recap-viewer,.recap-section .recap-unlinked{min-height:0;}
+}
+@media(max-width:560px){
+  .recap-section .recap-slide{gap:.65rem;padding:1rem;}
+  .recap-section .recap-slide-copy{font-size:.8rem;}
+  .recap-section .recap-metric{min-height:70px;}
+}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -4719,8 +4777,8 @@ function buildYearlyRecapSlides(data){
         ['Семян отправлено',stats.seeds_sent,'🌱'],['FC заработано',stats.fc_earned,'FC'],
         ['FC получено',stats.fc_received,'FC'],['FC отправлено',stats.fc_sent,'FC'],
       ]), details:[
-        `Займов выдано: ${recapNumber(debts.given)} на ${amount(debts.amount_given)} ¤`,
-        `Займов получено: ${recapNumber(debts.taken)} на ${amount(debts.amount_taken)} ¤`,
+        { title:'Займы выданные', cells:[['Количество',recapNumber(debts.given)],['Сумма',`${amount(debts.amount_given)} ¤`]] },
+        { title:'Займы полученные', cells:[['Количество',recapNumber(debts.taken)],['Сумма',`${amount(debts.amount_taken)} ¤`]] },
       ]
     },
     {
@@ -4747,9 +4805,9 @@ function buildYearlyRecapSlides(data){
         ['Банов за год',recapNumber(stats.bans_issued)+recapNumber(stats.bans_received)+recapNumber(stats.bans_removed),''],
         ['Варнов за год',recapNumber(stats.warns_issued)+recapNumber(stats.warns_received)+recapNumber(stats.warns_removed),''],
       ]), details:[
-        `Муты — выдал: ${recapNumber(stats.mutes_issued)} · получил: ${recapNumber(stats.mutes_received)} · снял: ${recapNumber(stats.mutes_removed)}`,
-        `Баны — выдал: ${recapNumber(stats.bans_issued)} · получил: ${recapNumber(stats.bans_received)} · снял: ${recapNumber(stats.bans_removed)}`,
-        `Варны — выдал: ${recapNumber(stats.warns_issued)} · получил: ${recapNumber(stats.warns_received)} · снял: ${recapNumber(stats.warns_removed)}`,
+        { title:'Муты', cells:[['Выдал',recapNumber(stats.mutes_issued)],['Получил',recapNumber(stats.mutes_received)],['Снял',recapNumber(stats.mutes_removed)]] },
+        { title:'Баны', cells:[['Выдал',recapNumber(stats.bans_issued)],['Получил',recapNumber(stats.bans_received)],['Снял',recapNumber(stats.bans_removed)]] },
+        { title:'Варны', cells:[['Выдал',recapNumber(stats.warns_issued)],['Получил',recapNumber(stats.warns_received)],['Снял',recapNumber(stats.warns_removed)]] },
       ]
     },
     {
@@ -4758,7 +4816,7 @@ function buildYearlyRecapSlides(data){
         ['Браков',stats.marriages,'раз'],['Разводов',stats.divorces,'раз'],
         ['Детей родилось',stats.children_born,''],['Детей сдано',stats.children_surrendered,''],
         ['Действий в отношениях',data.relationships?.uses,'раз'],
-      ]), note:`Самые долгие отношения: ${formatRecapDuration(stats.marriage_longest_seconds)}`,
+      ]), highlight:{ label:'Самые долгие отношения', value:formatRecapDuration(stats.marriage_longest_seconds) },
       list:actions.slice(0,3).map(action => ({ title:action.name, value:recapNumber(action.uses), suffix:'раз' })),
       empty:'Действий в разделе отношений пока нет в сохранённой статистике.'
     },
@@ -4829,7 +4887,7 @@ function animateRecapCounters(container){
 }
 
 function animateRecapSlide(slide){
-  const elements = [...slide.querySelectorAll('.recap-slide-kicker,.recap-slide-title,.recap-slide-copy,.recap-metric,.recap-top-row,.recap-empty-note,.recap-slide-foot')];
+  const elements = [...slide.querySelectorAll('.recap-slide-kicker,.recap-slide-title,.recap-slide-copy,.recap-metric,.recap-detail-card,.recap-highlight,.recap-top-row,.recap-empty-note')];
   if(!elements.length || !window.anime || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   anime.remove(elements);
   anime.set(elements,{opacity:0,translateY:15,rotate:0});
@@ -4881,12 +4939,39 @@ function renderRecapSlide(index){
   if(slideData.details?.length){
     const details = document.createElement('div');
     details.className = 'recap-details';
-    slideData.details.forEach(line => {
-      const row = document.createElement('p');
-      row.textContent = line;
-      details.appendChild(row);
+    slideData.details.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'recap-detail-card';
+      const dTitle = document.createElement('div');
+      dTitle.className = 'recap-detail-title';
+      dTitle.textContent = item.title;
+      const cells = document.createElement('div');
+      cells.className = 'recap-detail-cells';
+      cells.style.setProperty('--cols', String(item.cells.length));
+      item.cells.forEach(([name,val]) => {
+        const cell = document.createElement('div');
+        cell.className = 'recap-detail-cell';
+        const cName = document.createElement('span');
+        cName.textContent = name;
+        const cVal = document.createElement('strong');
+        cVal.textContent = typeof val === 'number' ? val.toLocaleString('ru-RU') : String(val);
+        cell.append(cName,cVal);
+        cells.appendChild(cell);
+      });
+      card.append(dTitle,cells);
+      details.appendChild(card);
     });
     slide.appendChild(details);
+  }
+  if(slideData.highlight){
+    const hl = document.createElement('div');
+    hl.className = 'recap-highlight';
+    const hlLabel = document.createElement('span');
+    hlLabel.textContent = slideData.highlight.label;
+    const hlValue = document.createElement('strong');
+    hlValue.textContent = slideData.highlight.value;
+    hl.append(hlLabel,hlValue);
+    slide.appendChild(hl);
   }
   if(slideData.list?.length){
     const list = document.createElement('div');
@@ -4913,16 +4998,6 @@ function renderRecapSlide(index){
     empty.className = 'recap-empty-note';
     empty.textContent = slideData.empty;
     slide.appendChild(empty);
-  }
-  if(slideData.note){
-    const foot = document.createElement('div');
-    foot.className = 'recap-slide-foot';
-    const note = document.createElement('span');
-    note.textContent = slideData.note;
-    const page = document.createElement('strong');
-    page.textContent = `${String(yearlyRecapIndex+1).padStart(2,'0')} / ${String(yearlyRecapSlides.length).padStart(2,'0')}`;
-    foot.append(note,page);
-    slide.appendChild(foot);
   }
   $('recapSlideMount').replaceChildren(slide);
   renderRecapPageIndicator();
