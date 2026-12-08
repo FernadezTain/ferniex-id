@@ -2198,6 +2198,7 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 .recap-hero-value{display:block;color:var(--recap-ink);font-family:'Syne',sans-serif;font-size:clamp(3.4rem,17vw,6.4rem);font-weight:800;letter-spacing:-.07em;line-height:.95;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;text-shadow:0 10px 30px color-mix(in srgb,var(--recap-accent) 28%,transparent);}
 .recap-hero-value.long{font-size:clamp(2.1rem,10.5vw,3.9rem);letter-spacing:-.05em;}
 .recap-hero-label{color:var(--recap-accent-text);font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
+.recap-hero-partner{color:var(--recap-label);font-size:.78rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere;}
 @media(min-width:901px){.recap-hero-value{font-size:clamp(4rem,9vw,6.8rem);}.recap-hero-value.long{font-size:clamp(2.6rem,6vw,4.4rem);}}
 
 /* индикатор: полоска из сегментов подстраивается под любое число страниц */
@@ -2228,6 +2229,10 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 .recap-section .recap-slide:is([data-skin="casino"],[data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"]) .recap-glyph{opacity:.16;}
 .recap-section .recap-slide:is([data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"]) .recap-top-rank{background:color-mix(in srgb,var(--recap-accent) 24%,transparent);}
 .recap-section .recap-slide:is([data-skin="neon"],[data-skin="fc"],[data-skin="ai"],[data-skin="heist"],[data-skin="casino"]) .recap-highlight{background:color-mix(in srgb,var(--recap-accent) 20%,transparent);}
+.recap-section .recap-slide{animation:recapSlideBlend .7s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 22px 50px -38px rgba(48,34,20,.48),0 0 64px -34px color-mix(in srgb,var(--recap-accent) 58%,transparent);}
+.recap-section .recap-metric,.recap-section .recap-detail-card,.recap-section .recap-highlight,.recap-section .recap-top-row,.recap-section .recap-empty-note{backdrop-filter:blur(12px);transition:background-color .45s,border-color .45s,box-shadow .45s,transform .3s;}
+@keyframes recapSlideBlend{from{opacity:0;filter:blur(14px);transform:translateY(10px) scale(.985);}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1);}}
+@media(prefers-reduced-motion:reduce){.recap-section .recap-slide{animation:none;}.recap-section .recap-metric,.recap-section .recap-detail-card,.recap-section .recap-highlight,.recap-section .recap-top-row,.recap-section .recap-empty-note{transition:none;}}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -5040,6 +5045,7 @@ function buildYearlyRecapSlides(data){
   const cities = Array.isArray(weather.cities) ? weather.cities : [];
   const birthdayChats = Array.isArray(birthdays.top) ? birthdays.top : [];
   const actions = Array.isArray(data.relationships?.actions) ? data.relationships.actions : [];
+  const relationshipPartner = String(data.relationships?.longest_partner || '').trim();
   const metrics = (rows) => rows.map(([label, value, unit = '']) => ({ label, value:recapNumber(value), unit }));
   const amount = value => recapNumber(value).toLocaleString('ru-RU');
   const casinoNet = Math.trunc(Number(stats.casino_won || 0) - Number(stats.casino_lost || 0));
@@ -5134,7 +5140,7 @@ function buildYearlyRecapSlides(data){
     },
     {
       skin:'love', glyph:'💞', kicker:'Глава 9 · Отношения', title:'Дольше всех.', copy:'Самая длинная история из твоего года.',
-      hero:{ text:formatRecapDuration(stats.marriage_longest_seconds), label:'самые долгие отношения' },
+      hero:{ value:stats.marriage_longest_seconds, duration:true, partner:relationshipPartner, label:'самые долгие отношения' },
       metrics:[]
     },
     {
@@ -5182,27 +5188,42 @@ function makeRecapMetric(metric){
 function animateRecapCounters(container){
   yearlyRecapCounterFrames.forEach(cancelAnimationFrame);
   yearlyRecapCounterFrames = [];
-  const values = [...container.querySelectorAll('[data-count]')];
+  const values = [...container.querySelectorAll('[data-count],[data-duration-count]')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   values.forEach((element,index) => {
-    const target = recapNumber(element.dataset.count);
+    const isDuration = element.hasAttribute('data-duration-count');
+    const target = recapNumber(isDuration ? element.dataset.durationCount : element.dataset.count);
     const unit = element.dataset.unit || '';
-    const print = value => `${Math.max(0,Math.round(value)).toLocaleString('ru-RU')}${unit ? ` ${unit}` : ''}`;
+    const print = value => isDuration
+      ? formatRecapDuration(value)
+      : `${Math.max(0,Math.round(value)).toLocaleString('ru-RU')}${unit ? ` ${unit}` : ''}`;
     if(reduceMotion || !target){ element.textContent = print(target); return; }
     const started = performance.now() + index * 75;
-    const spinDuration = 880;
-    const finishDuration = 920;
+    const duration = target <= 20
+      ? Math.min(1500,Math.max(560,target*90))
+      : Math.min(1150,Math.max(560,Math.log10(target+1)*320));
+    let previousText = element.textContent;
+    let displayedValue = 0;
     const tick = now => {
-      const elapsed = Math.max(0,now-started);
-      if(elapsed < spinDuration){
-        element.textContent = print(Math.random() * target);
+      const elapsed = now-started;
+      if(elapsed < 0){
         yearlyRecapCounterFrames.push(requestAnimationFrame(tick));
         return;
       }
-      const progress = Math.min(1,(elapsed-spinDuration)/finishDuration);
-      const eased = 1-Math.pow(1-progress,5);
-      element.textContent = print(target*eased);
-      if(progress < 1) yearlyRecapCounterFrames.push(requestAnimationFrame(tick));
+      const progress = Math.min(1,elapsed/duration);
+      const eased = 1-Math.pow(1-progress,3);
+      let value = target*eased;
+      if(!isDuration && target <= 20){
+        displayedValue = Math.min(target,Math.max(displayedValue,Math.min(Math.floor(target*progress),displayedValue+1)));
+        value = displayedValue;
+      }
+      const nextText = print(progress === 1 && (isDuration || target > 20) ? target : value);
+      if(nextText !== previousText){
+        element.textContent = nextText;
+        previousText = nextText;
+      }
+      if(progress < 1 || (!isDuration && target <= 20 && displayedValue < target))
+        yearlyRecapCounterFrames.push(requestAnimationFrame(tick));
     };
     yearlyRecapCounterFrames.push(requestAnimationFrame(tick));
   });
@@ -5268,7 +5289,12 @@ function renderRecapSlide(index){
     const heroValue = document.createElement('span');
     heroValue.className = 'recap-hero-value';
     const unit = slideData.hero.unit || '';
-    if(slideData.hero.text !== undefined){
+    if(slideData.hero.duration){
+      const duration = recapNumber(slideData.hero.value);
+      heroValue.dataset.durationCount = String(duration);
+      heroValue.textContent = '0 ч.';
+      if(formatRecapDuration(duration).length > 9) heroValue.classList.add('long');
+    } else if(slideData.hero.text !== undefined){
       heroValue.textContent = slideData.hero.text;
       if(slideData.hero.text.length > 9) heroValue.classList.add('long');
     } else {
@@ -5282,6 +5308,12 @@ function renderRecapSlide(index){
     heroLabel.className = 'recap-hero-label';
     heroLabel.textContent = slideData.hero.label || '';
     heroBox.append(heroValue,heroLabel);
+    if(slideData.hero.partner){
+      const heroPartner = document.createElement('span');
+      heroPartner.className = 'recap-hero-partner';
+      heroPartner.textContent = `Партнёр: ${slideData.hero.partner}`;
+      heroBox.appendChild(heroPartner);
+    }
   }
   const grid = document.createElement('div');
   grid.className = 'recap-metric-grid';
