@@ -2199,6 +2199,20 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 .recap-hero-value.long{font-size:clamp(2.1rem,10.5vw,3.9rem);letter-spacing:-.05em;}
 .recap-hero-label{color:var(--recap-accent-text);font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
 .recap-hero-partner{color:var(--recap-label);font-size:.78rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere;}
+.recap-love-story{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem 1rem;overflow:hidden;padding:clamp(1rem,3vw,1.45rem);border:1px solid color-mix(in srgb,var(--recap-accent) 18%,transparent);border-radius:20px;background:linear-gradient(115deg,color-mix(in srgb,#fff 88%,var(--recap-wash)),color-mix(in srgb,#fff 72%,var(--recap-wash)));box-shadow:0 12px 32px -27px color-mix(in srgb,var(--recap-accent) 55%,transparent);}
+.recap-love-story::after{position:absolute;right:-34px;bottom:-76px;width:180px;height:180px;border:1px solid color-mix(in srgb,var(--recap-accent) 11%,transparent);border-radius:50%;box-shadow:0 0 0 15px color-mix(in srgb,var(--recap-accent) 3%,transparent),0 0 0 31px color-mix(in srgb,var(--recap-accent) 2%,transparent);content:'';pointer-events:none;}
+.recap-love-duration{position:relative;z-index:1;grid-column:1/-1;color:var(--recap-ink);font-family:'Syne',sans-serif;font-size:clamp(2.5rem,10vw,4.6rem);font-weight:800;letter-spacing:-.075em;line-height:1;white-space:nowrap;}
+.recap-love-caption{position:relative;z-index:1;grid-column:1/-1;color:var(--recap-accent);font-size:.66rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase;}
+.recap-love-rule{position:relative;z-index:1;grid-column:1/-1;width:100%;height:1px;margin:.3rem 0;background:linear-gradient(90deg,color-mix(in srgb,var(--recap-accent) 24%,transparent),transparent 85%);}
+.recap-love-couple{position:relative;z-index:1;display:flex;align-items:center;gap:.75rem;min-width:0;}
+.recap-love-avatars{display:flex;align-items:center;flex:0 0 auto;padding-left:2px;}
+.recap-love-avatar{display:grid;width:37px;height:37px;place-items:center;border:2px solid #fff9fa;border-radius:50%;background:color-mix(in srgb,var(--recap-accent) 14%,#fff);color:var(--recap-accent);font-size:.7rem;font-weight:850;}
+.recap-love-avatar+.recap-love-avatar{margin-left:-9px;background:color-mix(in srgb,var(--recap-accent) 82%,#fff);color:#fff;}
+.recap-love-person{display:grid;gap:2px;min-width:0;}
+.recap-love-person span{color:color-mix(in srgb,var(--recap-ink) 57%,transparent);font-size:.6rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;}
+.recap-love-person strong{overflow:hidden;color:var(--recap-ink);font-size:.78rem;font-weight:750;text-overflow:ellipsis;white-space:nowrap;}
+.recap-slide[data-skin="love"] .recap-glyph{display:none;}
+@media(max-width:560px){.recap-love-story{gap:.42rem .7rem;padding:.95rem;}.recap-love-duration{font-size:clamp(2.3rem,10vw,3.5rem);}.recap-love-avatar{width:33px;height:33px;}}
 @media(min-width:901px){.recap-hero-value{font-size:clamp(4rem,9vw,6.8rem);}.recap-hero-value.long{font-size:clamp(2.6rem,6vw,4.4rem);}}
 
 /* индикатор: полоска из сегментов подстраивается под любое число страниц */
@@ -2277,7 +2291,7 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
         <div class="forgot-row"><a href="password.html" class="forgot-link">Забыли пароль?</a></div>
 
         <div class="form-msg" id="loginMsg"></div>
-        <button class="submit-btn" id="loginSubmit">Войти в аккаунт →</button>
+        <button class="submit-btn" id="loginSubmit">Войти в аккаунт </button>
         <div class="switch-row">Ещё нет аккаунта? <a class="switch-link" id="go-register">Создать его</a></div>
       </div>
 
@@ -2310,7 +2324,7 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 
         <div class="form-msg" id="regMsg"></div>
         <p class="legal-consent">Создавая аккаунт, вы принимаете <a href="/terms.html" target="_blank" rel="noopener noreferrer">Условия использования</a> и подтверждаете, что ознакомились с <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a>.</p>
-        <button class="submit-btn" id="regSubmit">Создать аккаунт →</button>
+        <button class="submit-btn" id="regSubmit">Создать аккаунт </button>
         <div class="switch-row">Уже есть аккаунт? <a class="switch-link" id="go-login">Войти</a></div>
       </div>
 
@@ -2324,7 +2338,7 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
           </div>
         </div>
         <div class="form-msg" id="login2faMsg"></div>
-        <button class="submit-btn" id="login2faSubmit">Подтвердить вход →</button>
+        <button class="submit-btn" id="login2faSubmit">Подтвердить вход </button>
         <div class="switch-row"><a class="switch-link" id="login2faBack">← Вернуться ко входу</a></div>
       </div>
 
@@ -3154,7 +3168,7 @@ $('loginSubmit').onclick = async () => {
   msg.textContent = '';
   if(!username || !password){ msg.textContent = 'Введите логин и пароль'; return; }
 
-  setBtnLoading($('loginSubmit'), true, 'Войти в аккаунт →');
+  setBtnLoading($('loginSubmit'), true, 'Войти в аккаунт ');
   try{
     const res = await fetch(`${API}/api/login`, {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -3177,7 +3191,7 @@ $('loginSubmit').onclick = async () => {
     msg.style.color = 'var(--red)';
     msg.textContent = 'Ошибка соединения с сервером';
   } finally {
-    setBtnLoading($('loginSubmit'), false, 'Войти в аккаунт →');
+    setBtnLoading($('loginSubmit'), false, 'Войти в аккаунт ');
   }
 };
 
@@ -3204,7 +3218,7 @@ $('login2faSubmit').onclick = async () => {
   if(!pendingLoginChallenge){ showSection('login'); return; }
   if(!/^\d{8}$/.test(code)){ msg.textContent = 'Введи 8 цифр из сообщения FernieXBot'; return; }
   const button = $('login2faSubmit');
-  setBtnLoading(button, true, 'Подтвердить вход →');
+  setBtnLoading(button, true, 'Подтвердить вход ');
   try{
     const res = await fetch(`${API}/api/login/verify-2fa`, {
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -3217,7 +3231,7 @@ $('login2faSubmit').onclick = async () => {
   } catch(error){
     msg.textContent = error.message || 'Ошибка соединения';
   } finally {
-    setBtnLoading(button, false, 'Подтвердить вход →');
+    setBtnLoading(button, false, 'Подтвердить вход ');
   }
 };
 $('login2faBack').addEventListener('click', () => { pendingLoginChallenge = null; showSection('login'); });
@@ -3240,7 +3254,7 @@ $('regSubmit').onclick = async () => {
   if(password !== password2){ msg.textContent = 'Пароли не совпадают'; return; }
   if(password.length < 6){ msg.textContent = 'Пароль должен быть не короче 6 символов'; return; }
 
-  setBtnLoading($('regSubmit'), true, 'Создать аккаунт →');
+  setBtnLoading($('regSubmit'), true, 'Создать аккаунт ');
   try{
     const res = await fetch(`${API}/api/register`, {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -3274,7 +3288,7 @@ $('regSubmit').onclick = async () => {
     msg.style.color = 'var(--red)';
     msg.textContent = 'Ошибка соединения с сервером';
   } finally {
-    setBtnLoading($('regSubmit'), false, 'Создать аккаунт →');
+    setBtnLoading($('regSubmit'), false, 'Создать аккаунт ');
   }
 };
 $('regPassword2').addEventListener('keydown', e => { if(e.key==='Enter') $('regSubmit').click(); });
@@ -4359,7 +4373,7 @@ async function loadExchangeMarket(refresh = false, redraw = false){
       const changePercent = previousClose ? change / previousClose * 100 : 0;
       const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
       const directionLabel = change > 0 ? 'Рост' : change < 0 ? 'Снижение' : 'Без изменений';
-      const directionArrow = change > 0 ? '↑' : change < 0 ? '↓' : '→';
+      const directionArrow = change > 0 ? '↑' : change < 0 ? '↓' : '';
       const changeSign = change > 0 ? '+' : '';
       const candleTime = Number(candle.time);
       const timeRange = `${new Date(candleTime * 1000).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' })}–${new Date((candleTime + 300) * 1000).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' })}`;
@@ -5285,9 +5299,15 @@ function renderRecapSlide(index){
   let heroBox = null;
   if(slideData.hero){
     heroBox = document.createElement('div');
-    heroBox.className = 'recap-hero';
+      heroBox.className = slideData.hero.duration ? 'recap-hero recap-love-story' : 'recap-hero';
+      if(slideData.hero.duration){
+        const eyebrow = document.createElement('span');
+        eyebrow.className = 'recap-love-caption';
+        eyebrow.textContent = 'Самая долгая история';
+        heroBox.appendChild(eyebrow);
+      }
     const heroValue = document.createElement('span');
-    heroValue.className = 'recap-hero-value';
+      heroValue.className = slideData.hero.duration ? 'recap-love-duration' : 'recap-hero-value';
     const unit = slideData.hero.unit || '';
     if(slideData.hero.duration){
       const duration = recapNumber(slideData.hero.value);
@@ -5309,10 +5329,35 @@ function renderRecapSlide(index){
     heroLabel.textContent = slideData.hero.label || '';
     heroBox.append(heroValue,heroLabel);
     if(slideData.hero.partner){
-      const heroPartner = document.createElement('span');
-      heroPartner.className = 'recap-hero-partner';
-      heroPartner.textContent = `Партнёр: ${slideData.hero.partner}`;
-      heroBox.appendChild(heroPartner);
+      const rule = document.createElement('span');
+      rule.className = 'recap-love-rule';
+      const couple = document.createElement('div');
+      couple.className = 'recap-love-couple';
+      const avatars = document.createElement('span');
+      avatars.className = 'recap-love-avatars';
+      const selfAvatar = document.createElement('span');
+      selfAvatar.className = 'recap-love-avatar';
+      selfAvatar.textContent = 'Я';
+      const partnerAvatar = document.createElement('span');
+      partnerAvatar.className = 'recap-love-avatar';
+      partnerAvatar.textContent = Array.from(slideData.hero.partner.trim())[0]?.toLocaleUpperCase('ru') || '•';
+      avatars.append(selfAvatar,partnerAvatar);
+      const person = document.createElement('span');
+      person.className = 'recap-love-person';
+      const personLabel = document.createElement('span');
+      personLabel.textContent = 'Вместе с';
+      const personName = document.createElement('strong');
+      personName.textContent = slideData.hero.partner;
+      person.append(personLabel,personName);
+      couple.append(avatars,person);
+      heroBox.append(rule,couple);
+    } else if(slideData.hero.duration){
+      const rule = document.createElement('span');
+      rule.className = 'recap-love-rule';
+      const partner = document.createElement('span');
+      partner.className = 'recap-love-partner';
+      partner.textContent = 'Имя партнёра для этой истории не сохранилось';
+      heroBox.append(rule,partner);
     }
   }
   const grid = document.createElement('div');
@@ -6877,7 +6922,7 @@ function renderSubscriptionCards(fpActive, proActive){
     ? `<article class="subscription-action-card"><h3>Оформить Fernie+</h3><p>Открой дополнительные функции и настройку профиля в боте.</p><button type="button" class="btn btn-dark" data-subscription-checkout="fp">Оформить подписку</button></article>`
     : `${tier === 'plus' ? '<article class="subscription-action-card"><h3>Больше возможностей</h3><p>Перейди на Pro, чтобы открыть все функции Fernie+ Pro.</p><button type="button" class="btn btn-dark" data-subscription-checkout="pro">Улучшить до Pro</button></article>' : ''}
       <article class="subscription-action-card subscription-management-card"><h3>Оформление профиля</h3><p>Выбери фон, который будет отображаться в твоём профиле Telegram-бота.</p><button type="button" class="btn btn-outline subscription-interactive-button subscription-profile-button" id="profileBackgroundsOpen"><span class="subscription-button-icon" aria-hidden="true">✦</span><span>Фон профиля в боте</span><span class="subscription-button-arrow" aria-hidden="true">↗</span></button></article>
-      <article class="subscription-action-card subscription-management-card"><h3>Управление подпиской</h3><p>Отключение сразу завершит доступ к Fernie+ и Pro.</p><button type="button" class="btn btn-danger subscription-interactive-button subscription-cancel-button" id="cancelSubscriptionButton"><span class="subscription-button-icon" aria-hidden="true">×</span><span>Отменить подписку</span><span class="subscription-button-arrow" aria-hidden="true">→</span></button></article>`;
+      <article class="subscription-action-card subscription-management-card"><h3>Управление подпиской</h3><p>Отключение сразу завершит доступ к Fernie+ и Pro.</p><button type="button" class="btn btn-danger subscription-interactive-button subscription-cancel-button" id="cancelSubscriptionButton"><span class="subscription-button-icon" aria-hidden="true">×</span><span>Отменить подписку</span><span class="subscription-button-arrow" aria-hidden="true"></span></button></article>`;
   const statusEyebrow = tier === 'pro' ? 'Fernie+ Pro' : tier === 'plus' ? 'Fernie+' : 'Статус подписки';
   const statusBadge = tier === 'none' ? 'Не активна' : tier === 'pro' ? 'Pro активна' : 'Активна';
   const statusSymbol = tier === 'none' ? '−' : '✓';
@@ -7510,7 +7555,7 @@ async function loadSocialProfileGifts(user, sectionId = 'spGiftsSection'){
 $('socialProfileBack').addEventListener('click', showSocialListPanel);
 
 /* ══════════════════════════════════════════
-   СОЦИАЛИЗАЦИЯ — Мой профиль: свои посты + управление (троеточие → Удалить)
+   СОЦИАЛИЗАЦИЯ — Мой профиль: свои посты + управление (троеточие  Удалить)
    ══════════════════════════════════════════ */
 let myProfilePostsCache = [];
 
@@ -8164,7 +8209,7 @@ function renderTicketForm(){
       <label class="field-label" for="ticketDesc">Описание</label>
       <textarea class="field-input" id="ticketDesc" rows="4" placeholder="Опиши подробнее, что случилось или что предлагаешь..." style="resize:vertical;min-height:96px;font-family:inherit;"></textarea>
     </div>
-    <button class="submit-btn" id="ticketSubmitBtn" style="border-radius:100px;">Отправить обращение →</button>
+    <button class="submit-btn" id="ticketSubmitBtn" style="border-radius:100px;">Отправить обращение</button>
     <div class="form-msg" id="ticketCreateMsg" style="margin:.75rem 0 0;text-align:left;"></div>`;
   $('ticketSubmitBtn').onclick = submitTicket;
 }
@@ -8177,7 +8222,7 @@ async function submitTicket(){
   if(!description){ msg.textContent = 'Опиши свой вопрос или проблему'; return; }
 
   const btn = $('ticketSubmitBtn');
-  setBtnLoading(btn, true, 'Отправить обращение →');
+  setBtnLoading(btn, true, 'Отправить обращение ');
   try{
     const res = await fetch(`${API}/api/tickets/create`, {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -8196,7 +8241,7 @@ async function submitTicket(){
   } catch(e){
     msg.innerHTML = 'Ошибка соединения с сервером';
   } finally {
-    setBtnLoading(btn, false, 'Отправить обращение →');
+    setBtnLoading(btn, false, 'Отправить обращение ');
   }
 }
 
@@ -8591,7 +8636,7 @@ function renderApiKeyTester(){
         ${secretNotice}
         <div class="api-tester-card">
           <div class="api-tester-toolbar"><label for="apiTesterModel">Модель</label><select class="api-tester-select" id="apiTesterModel">${modelOptions}</select><span class="panel-sub">Ответ приходит через <b>/api/chat</b></span></div>
-          <div class="api-tester-chat"><div class="api-tester-chat-top"><span class="api-tester-live-dot"></span>Aurin · тестовое подключение</div><div class="api-tester-messages" id="apiTesterMessages">${messages}</div><form class="api-tester-compose" id="apiTesterChatForm"><textarea class="api-tester-textarea" id="apiTesterPrompt" placeholder="Напиши сообщение для Aurin…" maxlength="6000" required></textarea><button class="btn btn-dark" id="apiTesterSend" type="submit">Отправить →</button></form></div>
+          <div class="api-tester-chat"><div class="api-tester-chat-top"><span class="api-tester-live-dot"></span>Aurin · тестовое подключение</div><div class="api-tester-messages" id="apiTesterMessages">${messages}</div><form class="api-tester-compose" id="apiTesterChatForm"><textarea class="api-tester-textarea" id="apiTesterPrompt" placeholder="Напиши сообщение для Aurin…" maxlength="6000" required></textarea><button class="btn btn-dark" id="apiTesterSend" type="submit">Отправить </button></form></div>
           <div class="api-tester-alert${state.error ? ' visible' : ''}" id="apiTesterAlert">${escapeHtml(state.error || '')}</div>
         </div>
       </div>`;
@@ -9254,20 +9299,20 @@ async function deleteTicketLabel(ticketNum, index){
    ЗАЯВКИ НА АДМИНИСТРАТОРА — подача (все пользователи)
    ══════════════════════════════════════════ */
 const ALL_QUESTIONS = [
-  {q:'Какое наказание грозит за оскорбления и угрозы (первое нарушение)?',opts:['Немедленный бан','Предупреждение → Мут 1 час → Бан','Мут 3 часа','Выговор'],ans:1,exp:'Правило 1.1: Предупреждение → Мут 1 час → Бан.'},
+  {q:'Какое наказание грозит за оскорбления и угрозы (первое нарушение)?',opts:['Немедленный бан','Предупреждение  Мут 1 час  Бан','Мут 3 часа','Выговор'],ans:1,exp:'Правило 1.1: Предупреждение  Мут 1 час  Бан.'},
   {q:'Что запрещено по правилу «доксинг» (1.2)?',opts:['Спам командами бота','Публикация личных данных человека без его согласия','Реклама сторонних ресурсов','Использование мультиаккаунтов'],ans:1,exp:'Правило 1.2 запрещает публикацию личной информации (имя, адрес, телефон и т.д.) без согласия.'},
   {q:'Какой контент влечёт немедленный бан без предупреждения?',opts:['Спам в голосовом чате','Нелегальный контент (экстремизм, призывы к насилию и т.д.)','Флуд командами','Ссылки на непроверенные источники'],ans:1,exp:'Правило 2.1: нелегальный контент — немедленный бан без предупреждения.'},
   {q:'Как решаются споры с решениями модераторов согласно правилам?',opts:['В общем чате публично','Через голосование участников','В личных сообщениях администрации','Через анонимную жалобу'],ans:2,exp:'Правило 3.1: спорные вопросы решаются в ЛС, публичное обсуждение запрещено.'},
   {q:'Что грозит за использование мультиаккаунта для нарушения правил?',opts:['Мут 3 часа','Предупреждение','Бан всех связанных аккаунтов','Обнуление баланса'],ans:2,exp:'Правило 6.1: бан всех связанных аккаунтов.'},
-  {q:'Какое наказание за намеренную перегрузку бота (правило 7.1)?',opts:['Предупреждение','Обнуление баланса → Мут 5 часов → Бан 3 дня','Мут 30 минут','Немедленный бан'],ans:1,exp:'Правило 7.1: обнуление баланса → мут 5 часов → бан 3 дня.'},
+  {q:'Какое наказание за намеренную перегрузку бота (правило 7.1)?',opts:['Предупреждение','Обнуление баланса  Мут 5 часов  Бан 3 дня','Мут 30 минут','Немедленный бан'],ans:1,exp:'Правило 7.1: обнуление баланса  мут 5 часов  бан 3 дня.'},
   {q:'За что администратору полагается выговор по правилу 8.3?',opts:['За опоздание на дежурство','За превышение полномочий и наказание без оснований','За оскорбление в голосовом чате','За разглашение информации'],ans:1,exp:'Правило 8.3: превышение полномочий — выговор.'},
   {q:'Какой мут получает нарушитель за первичную клевету/ложные обвинения (3.2)?',opts:['1 час','3 часа','30 минут','5 часов'],ans:2,exp:'Правило 3.2: мут 30 минут при первичном нарушении.'},
   {q:'Что запрещено публиковать согласно правилу 5.1?',opts:['Мемы без источника','Ссылки на вредоносное ПО и запрещённые сайты','Контент 18+ вне отведённых каналов','Рекламу без разрешения'],ans:1,exp:'Правило 5.1: ссылки на вредоносное ПО, пиратский контент, запрещённые сайты — немедленный бан.'},
-  {q:'Что происходит при систематических нарушениях со стороны администратора?',opts:['Только выговор','Снятие с должности или исключение из администрации','Мут 5 часов','Обнуление баланса'],ans:1,exp:'Примечание к разделу 8: систематические нарушения → снятие или исключение из администрации.'},
-  {q:'Какое наказание за оскорбления родственников участников (1.3)?',opts:['Предупреждение','Немедленный бан','Мут 1–3 часа → Бан 3–7 дней','Выговор'],ans:2,exp:'Правило 1.3: мут 1–3 часа → бан 3–7 дней.'},
+  {q:'Что происходит при систематических нарушениях со стороны администратора?',opts:['Только выговор','Снятие с должности или исключение из администрации','Мут 5 часов','Обнуление баланса'],ans:1,exp:'Примечание к разделу 8: систематические нарушения  снятие или исключение из администрации.'},
+  {q:'Какое наказание за оскорбления родственников участников (1.3)?',opts:['Предупреждение','Немедленный бан','Мут 1–3 часа  Бан 3–7 дней','Выговор'],ans:2,exp:'Правило 1.3: мут 1–3 часа  бан 3–7 дней.'},
   {q:'Спам функционалом бота без практической цели — это нарушение…',opts:['Правила 2.2','Правила 7.2','Правила 4.2','Правила 5.2'],ans:1,exp:'Правило 7.2 запрещает спам функционалом бота.'},
   {q:'Что происходит в голосовом чате при первом нарушении (4.1)?',opts:['Бан без предупреждения','Предупреждение в тексте','Мут в голосе 30 минут','Выговор'],ans:2,exp:'Правило 4.1: сначала мут в голосовом чате 30 минут.'},
-  {q:'Ссылки на непроверенные источники (5.2) при повторном нарушении влекут…',opts:['Немедленный бан','Мут 1 час → Бан','Обнуление баланса','Снятие с должности'],ans:1,exp:'Правило 5.2: предупреждение → мут 1 час → бан.'},
+  {q:'Ссылки на непроверенные источники (5.2) при повторном нарушении влекут…',opts:['Немедленный бан','Мут 1 час  Бан','Обнуление баланса','Снятие с должности'],ans:1,exp:'Правило 5.2: предупреждение  мут 1 час  бан.'},
   {q:'Администратор разгласил внутреннюю информацию. Максимальное наказание?',opts:['Мут 5 часов','Выговор / снятие / ЧС','Бан аккаунта','Предупреждение'],ans:1,exp:'Правило 8.5: выговор / снятие / занесение в чёрный список.'},
   {q:'Реклама без разрешения администрации — нарушение какого раздела?',opts:['Раздел 1 — Безопасность','Раздел 2 — Запрещённый контент (2.2)','Раздел 3 — Модерация','Раздел 5 — Ссылки'],ans:1,exp:'Правило 2.2: реклама без разрешения — несогласованная реклама/спам.'},
   {q:'Использование ботов для нарушений в голосе (4.2) влечёт…',opts:['Мут 30 минут','Предупреждение','Немедленный бан с проверкой','Выговор'],ans:2,exp:'Правило 4.2: немедленный бан с проверкой действий администрацией.'},
@@ -9325,7 +9370,7 @@ function renderApplyForm(){
     <div class="field"><label class="field-label">Чем занимаешься</label><input class="field-input" id="af-occupation" placeholder="Учёба, работа, хобби..." maxlength="200"></div>
     <div class="field"><label class="field-label">Средний онлайн в Telegram</label><input class="field-input" id="af-online" placeholder="Например: 4–6 часов в день" maxlength="100"></div>
     <div class="form-msg" id="af-msg"></div>
-    <button class="submit-btn" style="border-radius:100px;" id="af-submit">Далее — Тест на знание правил →</button>
+    <button class="submit-btn" style="border-radius:100px;" id="af-submit">Далее — Тест на знание правил </button>
   `);
   $('af-submit').onclick = submitApplyForm;
 }
@@ -9360,7 +9405,7 @@ function renderQuizQuestion(){
       ${q.opts.map((opt,i) => `<button class="btn btn-outline" data-opt="${i}" style="text-align:left;justify-content:flex-start;">${escapeHtml(opt)}</button>`).join('')}
     </div>
     <div class="form-msg" id="quizFeedback" style="color:var(--ink);"></div>
-    <button class="btn btn-dark" id="quizNextBtn" style="display:none;">${quizCurrent+1 < quizQuestions.length ? 'Следующий вопрос →' : 'Завершить тест'}</button>
+    <button class="btn btn-dark" id="quizNextBtn" style="display:none;">${quizCurrent+1 < quizQuestions.length ? 'Следующий вопрос ' : 'Завершить тест'}</button>
   `);
   $('quizOpts').querySelectorAll('[data-opt]').forEach(btn => {
     btn.addEventListener('click', () => selectQuizOpt(+btn.dataset.opt));
