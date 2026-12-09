@@ -8429,7 +8429,7 @@ async function loadAdmin(refresh = false){
 function renderAdminUsers(){
   $('adminUsersBody').innerHTML = `<div class="panel-sub" style="margin-bottom:.6rem;">Всего: ${adminUsersCache.length} · выберите пользователя для редактирования</div>
     <div class="scroll-area" style="max-height:520px;"><table class="admin-table"><thead><tr>
-    <th>Логин</th><th>Роль</th><th>Баланс</th><th>Telegram</th></tr></thead><tbody>` +
+    <th>Логин</th><th>Роль</th><th>Telegram</th></tr></thead><tbody>` +
     adminUsersCache.map(user => `<tr class="admin-user-row" data-admin-user="${escapeHtml(user.id)}" tabindex="0">
       <td>${escapeHtml(user.username || '—')}<div class="admin-user-id">ID: ${escapeHtml(user.id)}</div></td>
       <td>${user.role === 'admin' ? 'Администратор' : 'Пользователь'}</td>
