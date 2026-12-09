@@ -2247,6 +2247,25 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 .recap-section .recap-metric,.recap-section .recap-detail-card,.recap-section .recap-highlight,.recap-section .recap-top-row,.recap-section .recap-empty-note{backdrop-filter:blur(12px);transition:background-color .45s,border-color .45s,box-shadow .45s,transform .3s;}
 @keyframes recapSlideBlend{from{opacity:0;filter:blur(14px);transform:translateY(10px) scale(.985);}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1);}}
 @media(prefers-reduced-motion:reduce){.recap-section .recap-slide{animation:none;}.recap-section .recap-metric,.recap-section .recap-detail-card,.recap-section .recap-highlight,.recap-section .recap-top-row,.recap-section .recap-empty-note{transition:none;}}
+
+/* ================= ЗИМНЕЕ ОФОРМЛЕНИЕ: снег и сугробики (по умолчанию выключено) ================= */
+.snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none;display:none;}
+body.snow-on .snow-canvas{display:block;}
+:where(.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift){position:relative;}
+.snow-cap{display:none;}
+body.snow-on .snow-cap{display:block;position:absolute;left:12px;right:12px;top:-5px;height:11px;z-index:3;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 14' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.6' stop-color='%23e6f0f9'/><stop offset='1' stop-color='%23bcd0e3'/></linearGradient></defs><path fill='url(%23g)' d='M0 0H160V4C154 4 153 11 146 11C139 11 139 6 132 6C124 6 125 13 116 13C108 13 109 7 101 7C94 7 93 12 85 12C77 12 78 5 70 5C62 5 62 10 54 10C46 10 46 6 39 6C31 6 31 12 23 12C15 12 14 5 8 5C4 5 2 7 0 8Z'/></svg>") repeat-x 0 0/80px 100%;filter:drop-shadow(0 1px 1px rgba(40,70,110,.35));border-radius:6px 6px 0 0;}
+body.snow-on .snow-cap.snow-cap-b{background-position:30px 0;left:18px;right:22px;height:9px;}
+body.snow-on .modal-box>.snow-cap{left:20px;right:20px;top:-6px;height:13px;}
+.appearance-switch-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--field);}
+.appearance-switch-copy{flex:1;min-width:0;}
+.appearance-switch-copy strong{display:block;font-size:.8rem;}
+.appearance-switch-copy span{display:block;margin-top:3px;color:var(--muted);font-size:.7rem;line-height:1.4;}
+.appearance-switch{position:relative;width:48px;height:28px;flex:0 0 48px;padding:0;border:0;border-radius:100px;background:color-mix(in srgb,var(--ink) 20%,var(--field));cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent;}
+.appearance-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .2s;}
+.appearance-switch[aria-checked="true"]{background:var(--accent);}
+.appearance-switch[aria-checked="true"]::after{transform:translateX(20px);}
+.appearance-switch:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){.appearance-switch,.appearance-switch::after{transition:none;}}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -4871,6 +4890,13 @@ function openAppearanceSettings(){
       </div>
       <div class="appearance-accent-swatches" id="appearanceAccentSwatches" aria-label="Готовые акцентные цвета"></div>
     </section>
+    <section class="appearance-section">
+      <div class="appearance-section-head"><div><div class="appearance-section-title">Зимнее настроение</div><div class="appearance-section-note">Падающий снег и сугробы на карточках</div></div></div>
+      <div class="appearance-switch-row">
+        <div class="appearance-switch-copy"><strong>Снег и сугробы</strong><span>Украшает интерфейс снежинками. По умолчанию выключено</span></div>
+        <button type="button" class="appearance-switch" id="appearanceSnowSwitch" role="switch" aria-checked="false" aria-label="Снег и сугробы"></button>
+      </div>
+    </section>
     <div class="appearance-live-preview"><div class="appearance-live-copy"><strong>Так будет выглядеть акцент</strong><span>Изменения уже применены к интерфейсу</span></div><button type="button" class="appearance-live-button">Пример кнопки</button></div>
     <div class="appearance-modal-actions"><button type="button" class="btn btn-dark" id="appearanceDoneBtn">Готово</button></div>
   `);
@@ -4880,8 +4906,127 @@ function openAppearanceSettings(){
   $('appearanceCloseBtn').addEventListener('click', closeModal);
   $('appearanceDoneBtn').addEventListener('click', closeModal);
   setupCustomAccentPicker();
+  const snowSw = $('appearanceSnowSwitch');
+  snowSw.setAttribute('aria-checked', isSnowEnabled() ? 'true' : 'false');
+  snowSw.addEventListener('click', () => {
+    const next = !isSnowEnabled();
+    setSnowEnabled(next);
+    snowSw.setAttribute('aria-checked', next ? 'true' : 'false');
+  });
 }
 $('pfAppearanceBtn').addEventListener('click', openAppearanceSettings);
+
+
+/* ================= Снег и сугробы ================= */
+const SNOW_STORE_KEY = 'fid_snow';
+const SNOW_SELECTOR = '.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift,.plan-card,.game-card,.udg-balance-card,.subscription-status-card,.udg-recent-trades,.modal-box';
+function isSnowEnabled(){ try{ return localStorage.getItem(SNOW_STORE_KEY) === '1'; }catch(e){ return false; } }
+const Snow = (() => {
+  let canvas, ctx, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, observer = null, lastT = 0, running = false;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function isLightBg(){
+    const hex = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
+    const m = /^#([\da-f]{6})$/i.exec(hex);
+    if(!m) return false;
+    const n = parseInt(m[1], 16);
+    return (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) > 150;
+  }
+  function resize(){
+    if(!canvas) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const target = Math.max(28, Math.min(80, Math.round(w*h/14000)));
+    while(flakes.length < target) flakes.push(makeFlake(true));
+    flakes.length = target;
+  }
+  function makeFlake(randomY){
+    const big = Math.random() < .14;
+    return {
+      x: Math.random()*(w||innerWidth), y: randomY ? Math.random()*(h||innerHeight) : -10,
+      r: big ? 3 + Math.random()*2.2 : .7 + Math.random()*1.7,
+      v: 14 + Math.random()*28, drift: (Math.random()-.5)*14, ph: Math.random()*6.28, sp: .4 + Math.random()*.9,
+      a: .35 + Math.random()*.55, star: big, rot: Math.random()*6.28, rs: (Math.random()-.5)*.8
+    };
+  }
+  function drawStar(f, color){
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.lineCap = 'round';
+    for(let i=0;i<3;i++){
+      ctx.rotate(Math.PI/3);
+      ctx.beginPath(); ctx.moveTo(-f.r, 0); ctx.lineTo(f.r, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function frame(t){
+    if(!running) return;
+    const dt = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
+    ctx.clearRect(0,0,w,h);
+    const light = isLightBg();
+    const rgb = light ? '120,150,185' : '255,255,255';
+    for(const f of flakes){
+      f.y += f.v*dt; f.ph += f.sp*dt; f.x += (Math.sin(f.ph)*10 + f.drift)*dt; f.rot += f.rs*dt;
+      if(f.y > h+10){ Object.assign(f, makeFlake(false)); }
+      if(f.x < -10) f.x = w+10; else if(f.x > w+10) f.x = -10;
+      const color = `rgba(${rgb},${f.a})`;
+      if(f.star) drawStar(f, color);
+      else { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function addCaps(root){
+    const list = [];
+    if(root.nodeType === 1 && root.matches && root.matches(SNOW_SELECTOR)) list.push(root);
+    if(root.querySelectorAll) root.querySelectorAll(SNOW_SELECTOR).forEach(el => list.push(el));
+    list.forEach(el => {
+      if(el.querySelector(':scope > .snow-cap')) return;
+      if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      const a = document.createElement('span'); a.className = 'snow-cap'; a.setAttribute('aria-hidden','true');
+      el.insertBefore(a, el.firstChild);
+      if(!el.classList.contains('modal-box') && Math.random() < .5) a.classList.add('snow-cap-b');
+    });
+  }
+  function removeCaps(){ document.querySelectorAll('.snow-cap').forEach(n => n.remove()); }
+  function start(){
+    document.body.classList.add('snow-on');
+    if(!canvas){
+      canvas = document.createElement('canvas'); canvas.className = 'snow-canvas'; canvas.setAttribute('aria-hidden','true');
+      document.body.appendChild(canvas); ctx = canvas.getContext('2d');
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if(document.hidden){ running = false; cancelAnimationFrame(raf); }
+        else if(document.body.classList.contains('snow-on') && !reduce){ running = true; lastT = performance.now(); raf = requestAnimationFrame(frame); }
+      });
+    }
+    resize();
+    addCaps(document.body);
+    observer = observer || new MutationObserver(muts => {
+      for(const m of muts) m.addedNodes.forEach(n => { if(n.nodeType === 1 && !n.classList.contains('snow-cap') && !n.classList.contains('snow-canvas')) addCaps(n); });
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    if(reduce){
+      // без анимации: один статичный кадр
+      for(const f of flakes){ f.y = Math.random()*h; }
+      ctx.clearRect(0,0,w,h);
+      const rgb = isLightBg() ? '120,150,185' : '255,255,255';
+      for(const f of flakes){ const c = `rgba(${rgb},${f.a})`; if(f.star) drawStar(f,c); else { ctx.fillStyle=c; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.2832); ctx.fill(); } }
+    } else if(!running){ running = true; lastT = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function stop(){
+    running = false; cancelAnimationFrame(raf);
+    if(observer) observer.disconnect();
+    document.body.classList.remove('snow-on');
+    if(ctx) ctx.clearRect(0,0,w,h);
+    removeCaps();
+  }
+  return { start, stop };
+})();
+function setSnowEnabled(on){
+  try{ localStorage.setItem(SNOW_STORE_KEY, on ? '1' : '0'); }catch(e){}
+  if(on) Snow.start(); else Snow.stop();
+}
+if(isSnowEnabled()) Snow.start();
 
 /* ---------- загрузка аватара / баннера ---------- */
 function fileToDataUrl(file){
