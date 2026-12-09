@@ -2263,9 +2263,9 @@ body.snow-light .snow-layer{--snow-color:130,160,195;}
 @media(prefers-reduced-motion:reduce){.snowflake,.snowflake.star b{animation:none;}.snowflake{transform:translate3d(0,var(--y),0);}}
 :where(.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift){position:relative;}
 .snow-cap{display:none;}
-body.snow-on .snow-cap{display:block;position:absolute;left:12px;right:12px;top:-5px;height:11px;z-index:3;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 14' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.6' stop-color='%23e6f0f9'/><stop offset='1' stop-color='%23bcd0e3'/></linearGradient></defs><path fill='url(%23g)' d='M0 0H160V4C154 4 153 11 146 11C139 11 139 6 132 6C124 6 125 13 116 13C108 13 109 7 101 7C94 7 93 12 85 12C77 12 78 5 70 5C62 5 62 10 54 10C46 10 46 6 39 6C31 6 31 12 23 12C15 12 14 5 8 5C4 5 2 7 0 8Z'/></svg>") repeat-x 0 0/80px 100%;filter:drop-shadow(0 1px 1px rgba(40,70,110,.35));border-radius:6px 6px 0 0;}
-body.snow-on .snow-cap.snow-cap-b{background-position:30px 0;left:18px;right:22px;height:9px;}
-body.snow-on .modal-box>.snow-cap{left:20px;right:20px;top:-6px;height:13px;}
+body.snow-on .snow-cap{display:block;position:absolute;left:4px;right:4px;top:-14px;height:32px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 1.5px rgba(10,25,50,.45));}
+.snow-cap svg{display:block;width:100%;height:100%;overflow:visible;}
+body.snow-on .modal-box>.snow-cap{left:10px;right:10px;top:-15px;height:34px;}
 .appearance-switch-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--field);}
 .appearance-switch-copy{flex:1;min-width:0;}
 .appearance-switch-copy strong{display:block;font-size:.8rem;}
@@ -4931,6 +4931,46 @@ $('pfAppearanceBtn').addEventListener('click', openAppearanceSettings);
 const SNOW_STORE_KEY = 'fid_snow';
 const SNOW_SELECTOR = '.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift,.plan-card,.game-card,.udg-balance-card,.subscription-status-card,.udg-recent-trades,.modal-box';
 function isSnowEnabled(){ try{ return localStorage.getItem(SNOW_STORE_KEY) === '1'; }catch(e){ return false; } }
+let snowGradId = 0;
+function snowDriftSvg(w){
+  const W = Math.max(140, Math.min(1400, Math.round(w || 420)));
+  const H = 32, top = 11, sc = W < 260 ? .75 : 1, id = 'sg' + (++snowGradId);
+  const pts = []; let x = 0;
+  while(x < W){ pts.push(x); x += 14 + Math.random()*22; }
+  pts.push(W);
+  const edge = Math.min(64, W*.2);
+  const topY = [], botY = [];
+  pts.forEach((px, i) => {
+    const d = Math.min(px, W-px), k = Math.min(1, d/edge), tp = k*k*(3-2*k);
+    let t = (11 + Math.random()*8) * sc;
+    if(Math.random() < .25) t += (5 + Math.random()*6) * sc;
+    const lift = (3 + Math.random()*4) * sc;
+    topY.push(top - lift*tp);
+    botY.push(top + Math.max(.01, t*tp));
+  });
+  const f = n => n.toFixed(1);
+  const curve = (xs, ys) => {
+    let d = '';
+    for(let i=0;i<xs.length-1;i++){
+      const i0 = Math.max(0,i-1), i3 = Math.min(xs.length-1,i+2);
+      d += `C${f(xs[i]+(xs[i+1]-xs[i0])/6)} ${f(ys[i]+(ys[i+1]-ys[i0])/6)} ${f(xs[i+1]-(xs[i3]-xs[i])/6)} ${f(ys[i+1]-(ys[i3]-ys[i])/6)} ${f(xs[i+1])} ${f(ys[i+1])}`;
+    }
+    return d;
+  };
+  const rx = pts.slice().reverse(), rb = botY.slice().reverse();
+  const body = `M${f(pts[0])} ${f(topY[0])}${curve(pts, topY)}L${f(rx[0])} ${f(rb[0])}${curve(rx, rb)}Z`;
+  const under = `M${f(pts[0])} ${f(botY[0])}${curve(pts, botY)}`;
+  const hi = `M${f(pts[0])} ${f(topY[0]-.4)}${curve(pts, topY.map(v => v-.4))}`;
+  let blobs = '';
+  for(let i=0;i<Math.round(W/90);i++){
+    const bx = edge + Math.random()*(W-2*edge);
+    blobs += `<ellipse cx="${f(bx)}" cy="${f(top+2)}" rx="${f(7+Math.random()*12)}" ry="${f(2.5+Math.random()*2)}" fill="#fff" opacity=".75"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eaf2fa"/><stop offset="1" stop-color="#b5cbe0"/></linearGradient></defs>`+
+    `<path d="${body}" fill="url(#${id})"/>${blobs}`+
+    `<path d="${under}" fill="none" stroke="#8fb0d0" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`+
+    `<path d="${hi}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
 const Snow = (() => {
   let layer = null, observer = null, themeObs = null;
   function updateTone(){
@@ -4967,8 +5007,8 @@ const Snow = (() => {
       if(el.querySelector(':scope > .snow-cap')) return;
       if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
       const c = document.createElement('span'); c.className = 'snow-cap'; c.setAttribute('aria-hidden','true');
+      c.innerHTML = snowDriftSvg(el.offsetWidth);
       el.insertBefore(c, el.firstChild);
-      if(!el.classList.contains('modal-box') && Math.random() < .5) c.classList.add('snow-cap-b');
     });
   }
   function start(){
