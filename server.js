@@ -639,7 +639,7 @@ app.post("/api/verify-token", async (req, res) => {
 });
 
 // ====== ПРОФИЛЬ: аватар / баннер / тема ======
-const ALLOWED_THEMES = ['cream', 'noir', 'stone', 'sage', 'midnight', 'graphite', 'forest', 'plum', 'burgundy', 'ocean'];
+const ALLOWED_THEMES = ['cream', 'noir', 'stone', 'sage', 'midnight', 'graphite', 'forest', 'plum', 'burgundy', 'ocean', 'winterlight', 'winterdark'];
 
 function parseDataUrl(dataUrl) {
   const matches = String(dataUrl || '').match(/^data:(.+);base64,(.+)$/);
