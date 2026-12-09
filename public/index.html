@@ -2249,8 +2249,18 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 @media(prefers-reduced-motion:reduce){.recap-section .recap-slide{animation:none;}.recap-section .recap-metric,.recap-section .recap-detail-card,.recap-section .recap-highlight,.recap-section .recap-top-row,.recap-section .recap-empty-note{transition:none;}}
 
 /* ================= ЗИМНЕЕ ОФОРМЛЕНИЕ: снег и сугробики (по умолчанию выключено) ================= */
-.snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none;display:none;}
-body.snow-on .snow-canvas{display:block;}
+.snow-layer{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden;display:none;--snow-color:255,255,255;}
+body.snow-on .snow-layer{display:block;}
+body.snow-light .snow-layer{--snow-color:130,160,195;}
+.snowflake{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--o);will-change:transform;animation:snowFall var(--d) linear var(--dl) infinite;}
+.snowflake b{position:absolute;inset:0;display:block;border-radius:50%;background:radial-gradient(circle,rgba(var(--snow-color),1) 0 45%,rgba(var(--snow-color),.55) 62%,rgba(var(--snow-color),0) 72%);}
+.snowflake.star b{border-radius:0;background:linear-gradient(rgba(var(--snow-color),.95),rgba(var(--snow-color),.95)) center/100% 1.2px no-repeat;animation:snowSpin var(--sp) linear infinite;}
+.snowflake.star b::before,.snowflake.star b::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(var(--snow-color),.95),rgba(var(--snow-color),.95)) center/100% 1.2px no-repeat;}
+.snowflake.star b::before{transform:rotate(60deg);}
+.snowflake.star b::after{transform:rotate(120deg);}
+@keyframes snowFall{0%{transform:translate3d(0,-6vh,0);}25%{transform:translate3d(var(--w),28vh,0);}50%{transform:translate3d(calc(var(--w) * -.6),55vh,0);}75%{transform:translate3d(var(--w),80vh,0);}100%{transform:translate3d(0,106vh,0);}}
+@keyframes snowSpin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.snowflake,.snowflake.star b{animation:none;}.snowflake{transform:translate3d(0,var(--y),0);}}
 :where(.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift){position:relative;}
 .snow-cap{display:none;}
 body.snow-on .snow-cap{display:block;position:absolute;left:12px;right:12px;top:-5px;height:11px;z-index:3;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 14' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.6' stop-color='%23e6f0f9'/><stop offset='1' stop-color='%23bcd0e3'/></linearGradient></defs><path fill='url(%23g)' d='M0 0H160V4C154 4 153 11 146 11C139 11 139 6 132 6C124 6 125 13 116 13C108 13 109 7 101 7C94 7 93 12 85 12C77 12 78 5 70 5C62 5 62 10 54 10C46 10 46 6 39 6C31 6 31 12 23 12C15 12 14 5 8 5C4 5 2 7 0 8Z'/></svg>") repeat-x 0 0/80px 100%;filter:drop-shadow(0 1px 1px rgba(40,70,110,.35));border-radius:6px 6px 0 0;}
@@ -4922,58 +4932,32 @@ const SNOW_STORE_KEY = 'fid_snow';
 const SNOW_SELECTOR = '.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift,.plan-card,.game-card,.udg-balance-card,.subscription-status-card,.udg-recent-trades,.modal-box';
 function isSnowEnabled(){ try{ return localStorage.getItem(SNOW_STORE_KEY) === '1'; }catch(e){ return false; } }
 const Snow = (() => {
-  let canvas, ctx, flakes = [], raf = 0, w = 0, h = 0, dpr = 1, observer = null, lastT = 0, running = false;
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function isLightBg(){
+  let layer = null, observer = null, themeObs = null;
+  function updateTone(){
     const hex = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
     const m = /^#([\da-f]{6})$/i.exec(hex);
-    if(!m) return false;
-    const n = parseInt(m[1], 16);
-    return (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) > 150;
+    let light = false;
+    if(m){ const n = parseInt(m[1],16); light = (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) > 150; }
+    document.body.classList.toggle('snow-light', light);
   }
-  function resize(){
-    if(!canvas) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth; h = window.innerHeight;
-    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const target = Math.max(28, Math.min(80, Math.round(w*h/14000)));
-    while(flakes.length < target) flakes.push(makeFlake(true));
-    flakes.length = target;
-  }
-  function makeFlake(randomY){
-    const big = Math.random() < .14;
-    return {
-      x: Math.random()*(w||innerWidth), y: randomY ? Math.random()*(h||innerHeight) : -10,
-      r: big ? 3 + Math.random()*2.2 : .7 + Math.random()*1.7,
-      v: 14 + Math.random()*28, drift: (Math.random()-.5)*14, ph: Math.random()*6.28, sp: .4 + Math.random()*.9,
-      a: .35 + Math.random()*.55, star: big, rot: Math.random()*6.28, rs: (Math.random()-.5)*.8
-    };
-  }
-  function drawStar(f, color){
-    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
-    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.lineCap = 'round';
-    for(let i=0;i<3;i++){
-      ctx.rotate(Math.PI/3);
-      ctx.beginPath(); ctx.moveTo(-f.r, 0); ctx.lineTo(f.r, 0); ctx.stroke();
+  function build(){
+    layer = document.createElement('div'); layer.className = 'snow-layer'; layer.setAttribute('aria-hidden','true');
+    const count = Math.max(26, Math.min(70, Math.round(innerWidth*innerHeight/16000)));
+    const frag = document.createDocumentFragment();
+    for(let i=0;i<count;i++){
+      const star = Math.random() < .16;
+      const el = document.createElement('i');
+      el.className = 'snowflake' + (star ? ' star' : '');
+      const size = star ? 7 + Math.random()*6 : 2 + Math.random()*3.5;
+      const dur = 9 + Math.random()*13;
+      el.style.cssText = `--x:${(Math.random()*100).toFixed(1)}%;--s:${size.toFixed(1)}px;--o:${(.4+Math.random()*.55).toFixed(2)};` +
+        `--d:${dur.toFixed(1)}s;--dl:${(-Math.random()*dur).toFixed(1)}s;--w:${((Math.random()-.5)*60).toFixed(0)}px;` +
+        `--sp:${(5+Math.random()*7).toFixed(1)}s;--y:${(Math.random()*100).toFixed(0)}vh;`;
+      el.appendChild(document.createElement('b'));
+      frag.appendChild(el);
     }
-    ctx.restore();
-  }
-  function frame(t){
-    if(!running) return;
-    const dt = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
-    ctx.clearRect(0,0,w,h);
-    const light = isLightBg();
-    const rgb = light ? '120,150,185' : '255,255,255';
-    for(const f of flakes){
-      f.y += f.v*dt; f.ph += f.sp*dt; f.x += (Math.sin(f.ph)*10 + f.drift)*dt; f.rot += f.rs*dt;
-      if(f.y > h+10){ Object.assign(f, makeFlake(false)); }
-      if(f.x < -10) f.x = w+10; else if(f.x > w+10) f.x = -10;
-      const color = `rgba(${rgb},${f.a})`;
-      if(f.star) drawStar(f, color);
-      else { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); }
-    }
-    raf = requestAnimationFrame(frame);
+    layer.appendChild(frag);
+    document.body.appendChild(layer);
   }
   function addCaps(root){
     const list = [];
@@ -4982,43 +4966,28 @@ const Snow = (() => {
     list.forEach(el => {
       if(el.querySelector(':scope > .snow-cap')) return;
       if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      const a = document.createElement('span'); a.className = 'snow-cap'; a.setAttribute('aria-hidden','true');
-      el.insertBefore(a, el.firstChild);
-      if(!el.classList.contains('modal-box') && Math.random() < .5) a.classList.add('snow-cap-b');
+      const c = document.createElement('span'); c.className = 'snow-cap'; c.setAttribute('aria-hidden','true');
+      el.insertBefore(c, el.firstChild);
+      if(!el.classList.contains('modal-box') && Math.random() < .5) c.classList.add('snow-cap-b');
     });
   }
-  function removeCaps(){ document.querySelectorAll('.snow-cap').forEach(n => n.remove()); }
   function start(){
+    if(!layer) build();
     document.body.classList.add('snow-on');
-    if(!canvas){
-      canvas = document.createElement('canvas'); canvas.className = 'snow-canvas'; canvas.setAttribute('aria-hidden','true');
-      document.body.appendChild(canvas); ctx = canvas.getContext('2d');
-      window.addEventListener('resize', resize);
-      document.addEventListener('visibilitychange', () => {
-        if(document.hidden){ running = false; cancelAnimationFrame(raf); }
-        else if(document.body.classList.contains('snow-on') && !reduce){ running = true; lastT = performance.now(); raf = requestAnimationFrame(frame); }
-      });
-    }
-    resize();
+    updateTone();
+    themeObs = themeObs || new MutationObserver(updateTone);
+    themeObs.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme','style']});
     addCaps(document.body);
     observer = observer || new MutationObserver(muts => {
-      for(const m of muts) m.addedNodes.forEach(n => { if(n.nodeType === 1 && !n.classList.contains('snow-cap') && !n.classList.contains('snow-canvas')) addCaps(n); });
+      for(const m of muts) m.addedNodes.forEach(n => { if(n.nodeType === 1 && !n.classList.contains('snow-cap') && !n.classList.contains('snow-layer')) addCaps(n); });
     });
     observer.observe(document.body, {childList:true, subtree:true});
-    if(reduce){
-      // без анимации: один статичный кадр
-      for(const f of flakes){ f.y = Math.random()*h; }
-      ctx.clearRect(0,0,w,h);
-      const rgb = isLightBg() ? '120,150,185' : '255,255,255';
-      for(const f of flakes){ const c = `rgba(${rgb},${f.a})`; if(f.star) drawStar(f,c); else { ctx.fillStyle=c; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.2832); ctx.fill(); } }
-    } else if(!running){ running = true; lastT = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function stop(){
-    running = false; cancelAnimationFrame(raf);
     if(observer) observer.disconnect();
-    document.body.classList.remove('snow-on');
-    if(ctx) ctx.clearRect(0,0,w,h);
-    removeCaps();
+    if(themeObs) themeObs.disconnect();
+    document.body.classList.remove('snow-on','snow-light');
+    document.querySelectorAll('.snow-cap').forEach(n => n.remove());
   }
   return { start, stop };
 })();
