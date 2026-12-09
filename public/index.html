@@ -183,6 +183,10 @@ body{
 
 .cico-check::before{left:1px;top:8px;width:2px;height:6px;background:currentColor;transform:rotate(45deg);border-radius:1px;}
 .cico-check::after{left:4px;top:3px;width:2px;height:11px;background:currentColor;transform:rotate(-45deg);border-radius:1px;}
+.cico-linked{color:var(--accent);}
+.cico-linked::before{left:0;top:0;width:100%;height:100%;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.8 2.8L16 9.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.8 2.8L16 9.5'/%3E%3C/svg%3E") center/contain no-repeat;}
+.cico-linked::after{display:none;}
+.overview-account-value .cico-linked{width:18px;height:18px;}
 
 .cico-cross::before{left:2px;top:7px;width:12px;height:2px;background:currentColor;transform:rotate(45deg);border-radius:1px;}
 .cico-cross::after{left:2px;top:7px;width:12px;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:1px;}
@@ -4953,14 +4957,14 @@ function renderProfile(){
   $('ovUsername').textContent = currentUser.username;
   $('ovId').textContent = currentUser.id;
   $('ovRolePill').textContent = currentUser.role === 'admin' ? 'Администратор' : 'Пользователь';
-  $('ovTgStatus').innerHTML = currentUser.telegramLinked || currentUser.telegram_id ? icon('check','ic')+'Привязан' : 'Не привязан';
+  $('ovTgStatus').innerHTML = currentUser.telegramLinked || currentUser.telegram_id ? icon('linked','ic')+'Привязан' : 'Не привязан';
   $('ovAvatar').textContent = initial;
   $('ovAvatar').style.backgroundImage = currentUser.avatar_url ? `url('${currentUser.avatar_url}')` : '';
   if(currentUser.avatar_url) $('ovAvatar').textContent = '';
   $('pfUsername').textContent = currentUser.username;
   $('pfId').textContent = currentUser.id;
   $('pfRole').textContent = currentUser.role === 'admin' ? 'Администратор' : 'Пользователь';
-  $('pfTg').innerHTML = currentUser.telegramLinked ? icon('check','ic')+'Привязан' : 'Не привязан';
+  $('pfTg').innerHTML = currentUser.telegramLinked ? icon('linked','ic')+'Привязан' : 'Не привязан';
   $('adminNavGroup').style.display = currentUser.role === 'admin' ? 'flex' : 'none';
 
   $('pfHeadName').textContent = currentUser.username;
@@ -8433,7 +8437,7 @@ function renderAdminUsers(){
     adminUsersCache.map(user => `<tr class="admin-user-row" data-admin-user="${escapeHtml(user.id)}" tabindex="0">
       <td>${escapeHtml(user.username || '—')}<div class="admin-user-id">ID: ${escapeHtml(user.id)}</div></td>
       <td>${user.role === 'admin' ? 'Администратор' : 'Пользователь'}</td>
-      <td>${user.telegram_id ? icon('check') : '—'}</td>
+      <td>${user.telegram_id ? icon('linked') : '—'}</td>
     </tr>`).join('') + `</tbody></table></div>`;
   $('adminUsersBody').querySelectorAll('[data-admin-user]').forEach(row => {
     const open = () => {
