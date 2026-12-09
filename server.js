@@ -6149,7 +6149,14 @@ app.post('/api/password-reset/verify-code', async (req, res) => {
       body: JSON.stringify({ reset_token: resetToken })
     });
 
-    res.json({ success: true, resetToken });
+    let avatarUrl = null;
+    try {
+      const uRes = await fetch(`${SB_URL}/rest/v1/users?id=eq.${encodeURIComponent(userId)}&select=avatar_url&limit=1`, { headers: sbHeaders });
+      const uRows = await uRes.json();
+      avatarUrl = (Array.isArray(uRows) && uRows[0] && uRows[0].avatar_url) || null;
+    } catch (_) {}
+
+    res.json({ success: true, resetToken, avatarUrl });
   } catch (e) {
     console.error('password-reset/verify-code error:', e);
     res.json({ success: false, error: 'Ошибка сервера' });
