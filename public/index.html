@@ -8433,7 +8433,6 @@ function renderAdminUsers(){
     adminUsersCache.map(user => `<tr class="admin-user-row" data-admin-user="${escapeHtml(user.id)}" tabindex="0">
       <td>${escapeHtml(user.username || '—')}<div class="admin-user-id">ID: ${escapeHtml(user.id)}</div></td>
       <td>${user.role === 'admin' ? 'Администратор' : 'Пользователь'}</td>
-      <td>${user.balance ?? '—'}</td>
       <td>${user.telegram_id ? icon('check') : '—'}</td>
     </tr>`).join('') + `</tbody></table></div>`;
   $('adminUsersBody').querySelectorAll('[data-admin-user]').forEach(row => {
