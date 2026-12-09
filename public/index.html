@@ -2348,6 +2348,35 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 @keyframes alShine{0%,60%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
 @keyframes alPulse{0%,100%{transform:scaleY(1);opacity:.9;}50%{transform:scaleY(.7);opacity:1;}}
 @media(prefers-reduced-motion:reduce){#section-overview *,#section-overview *::before,#section-overview *::after,.appearance-launch,.appearance-launch *{animation:none!important;}}
+/* ===== Безопасность ===== */
+#section-security .sec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start;}
+.sec-card{padding:22px;border-radius:26px;border:1px solid var(--line);background:var(--card);animation:hpRise .45s both;transition:transform .2s,border-color .2s;}
+.sec-card:nth-child(2){animation-delay:.1s;}
+.sec-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.sec-ico{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:16px;background:color-mix(in srgb,var(--accent) 16%,var(--field));color:var(--accent);}
+.sec-ico .cico{width:22px;height:22px;}
+.sec-head-copy{flex:1;min-width:0;}
+.sec-title{font-size:1.05rem;font-weight:700;color:var(--ink);}
+.sec-sub{margin-top:3px;font-size:.78rem;line-height:1.4;color:var(--muted);}
+.sec-status{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--field);}
+.sec-status.ok{--sc:#3ecf8e;}
+.sec-status.warn{--sc:#f0a53a;}
+.sec-status-ico{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:color-mix(in srgb,var(--sc) 18%,transparent);color:var(--sc);}
+.sec-status-ico .cico{width:20px;height:20px;color:var(--sc);}
+.sec-status-ico::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--sc);opacity:0;animation:secRing 2.4s ease-out infinite;}
+.sec-status div b{display:block;font-size:.9rem;color:var(--ink);}
+.sec-status div span{display:block;margin-top:2px;font-size:.76rem;line-height:1.4;color:var(--muted);}
+.sec-id{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--field);font-size:.8rem;color:var(--muted);}
+.sec-id b{color:var(--ink);font-size:.92rem;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.sec-unlink,.sec-link{width:100%;margin-top:12px;padding:13px 16px;border-radius:16px;}
+.sec-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:16px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:.88rem;font-weight:700;text-decoration:none;transition:transform .2s,border-color .2s,background .2s;}
+.sec-btn:hover{transform:translateY(-2px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--field));}
+.sec-btn svg{transition:transform .2s;}
+.sec-btn:hover svg{transform:translate(2px,-2px);}
+#section-security .pill{border-radius:999px;}
+@keyframes secRing{0%{transform:scale(1);opacity:.5;}100%{transform:scale(1.6);opacity:0;}}
+@media(prefers-reduced-motion:reduce){.sec-card,.sec-status-ico::after{animation:none;}}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -2844,17 +2873,25 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 
       <!-- БЕЗОПАСНОСТЬ -->
       <div class="dash-section" id="section-security">
-        <div class="panel">
-          <div class="panel-head"><div><div class="panel-title"><i class="cico cico-shield ic"></i>Telegram</div><div class="panel-sub">Двухфакторная защита и уведомления о входах</div></div><div class="pill" id="secTgPill">—</div></div>
-          <div id="secTgBody" class="loader">Загрузка…</div>
-
-          <div class="section-divider"></div>
-
-          <div class="panel-head" style="margin-bottom:.9rem;"><div><div class="panel-title"><i class="cico cico-key ic"></i>Пароль</div><div class="panel-sub">Смена пароля от аккаунта FernieID</div></div></div>
-          <a class="link-cta" href="/password.html">
-            Сменить пароль
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
-          </a>
+        <div class="sec-grid">
+          <div class="sec-card">
+            <div class="sec-head">
+              <span class="sec-ico"><i class="cico cico-shield"></i></span>
+              <div class="sec-head-copy"><div class="sec-title">Telegram</div><div class="sec-sub">Двухфакторная защита и уведомления о входах</div></div>
+              <div class="pill" id="secTgPill">—</div>
+            </div>
+            <div id="secTgBody" class="loader">Загрузка…</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-head">
+              <span class="sec-ico"><i class="cico cico-key"></i></span>
+              <div class="sec-head-copy"><div class="sec-title">Пароль</div><div class="sec-sub">Смена пароля от аккаунта FernieID</div></div>
+            </div>
+            <a class="sec-btn" href="/password.html">
+              Сменить пароль
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -8223,8 +8260,9 @@ async function loadSecurity(){
 
   if(linked){
     $('secTgBody').innerHTML = `
-      <div class="row-line"><div class="row-label">Telegram ID</div><div class="row-value">${currentUser.telegram_id}</div></div>
-      <div style="margin-top:1rem;"><button class="btn btn-danger" id="unlinkTgBtn">Отвязать Telegram</button></div>`;
+      <div class="sec-status ok"><span class="sec-status-ico"><i class="cico cico-linked"></i></span><div><b>Аккаунт защищён</b><span>2FA и уведомления о входах работают</span></div></div>
+      <div class="sec-id"><span>Telegram ID</span><b>${currentUser.telegram_id}</b></div>
+      <button class="btn btn-danger sec-unlink" id="unlinkTgBtn">Отвязать Telegram</button>`;
     $('unlinkTgBtn').onclick = async () => {
       if(!(await confirmModal('Точно отвязать Telegram от аккаунта? 2FA и уведомления о входах перестанут работать.', { title:'Отвязать Telegram?', okLabel:'Отвязать', danger:true, icon:'link' }))) return;
       const btn = $('unlinkTgBtn'); setBtnLoading(btn, true, 'Отвязать Telegram');
@@ -8243,12 +8281,8 @@ async function loadSecurity(){
     };
   } else {
     $('secTgBody').innerHTML = `
-      <div class="empty-box" style="padding:1rem 0;">
-        <div class="emoji-ico">${icon('link')}</div>
-        <div class="title">Telegram не привязан</div>
-        <div class="desc">Привяжи Telegram, чтобы включить 2FA и уведомления о входах.</div>
-      </div>
-      <button class="btn btn-dark" id="openTgLinkBtn">Привязать TelegramID</button>`;
+      <div class="sec-status warn"><span class="sec-status-ico"><i class="cico cico-shield"></i></span><div><b>Защита не включена</b><span>Привяжи Telegram, чтобы включить 2FA и уведомления о входах</span></div></div>
+      <button class="btn btn-dark sec-link" id="openTgLinkBtn">Привязать Telegram</button>`;
     $('openTgLinkBtn').onclick = () => openTgLinkModal();
   }
 
