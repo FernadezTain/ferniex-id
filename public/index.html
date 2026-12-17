@@ -2261,10 +2261,10 @@ html:is([data-theme="noir"],[data-theme="midnight"],[data-theme="graphite"],[dat
 @media(prefers-reduced-motion:reduce){.recap-section .recap-slide{animation:none;}.recap-section .recap-metric,.recap-section .recap-detail-card,.recap-section .recap-highlight,.recap-section .recap-top-row,.recap-section .recap-empty-note{transition:none;}}
 
 /* ================= ЗИМНЕЕ ОФОРМЛЕНИЕ: снег и сугробики (по умолчанию выключено) ================= */
-.snow-layer{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden;display:none;--snow-color:255,255,255;}
-body.snow-on .snow-layer{display:block;}
-body.snow-light .snow-layer{--snow-color:130,160,195;}
-.snowflake{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--o);will-change:transform;animation:snowFall var(--d) linear var(--dl) infinite;}
+.snow-layer{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden;contain:strict;}
+.snow-layer[hidden]{display:none;}
+.snowflake{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--o);animation:snowFall var(--d) linear var(--dl) infinite;}
+.snowflake.dot{border-radius:50%;background:rgb(var(--snow-color));}
 .snowflake b{position:absolute;inset:0;display:block;border-radius:50%;background:radial-gradient(circle,rgba(var(--snow-color),1) 0 45%,rgba(var(--snow-color),.55) 62%,rgba(var(--snow-color),0) 72%);}
 .snowflake.star b{border-radius:0;background:linear-gradient(rgba(var(--snow-color),.95),rgba(var(--snow-color),.95)) center/100% 1.2px no-repeat;animation:snowSpin var(--sp) linear infinite;}
 .snowflake.star b::before,.snowflake.star b::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(var(--snow-color),.95),rgba(var(--snow-color),.95)) center/100% 1.2px no-repeat;}
@@ -2274,10 +2274,12 @@ body.snow-light .snow-layer{--snow-color:130,160,195;}
 @keyframes snowSpin{to{transform:rotate(360deg);}}
 @media(prefers-reduced-motion:reduce){.snowflake,.snowflake.star b{animation:none;}.snowflake{transform:translate3d(0,var(--y),0);}}
 :where(.profile-card,.panel,.key-card,.key-list-card,.post-card,.item-card,.udg-gift-card,.udg-chart-panel,.udg-transaction,.subscription-action-card,.chat-row,.ticket-row,.social-profile-gift){position:relative;}
-.snow-cap{display:none;}
-body.snow-on .snow-cap{display:block;position:absolute;left:16px;right:16px;top:-14px;height:32px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 1.5px rgba(10,25,50,.45));}
-.snow-cap svg{display:block;width:100%;height:100%;overflow:visible;}
-body.snow-on .modal-box>.snow-cap{left:22px;right:22px;top:-14px;height:34px;}
+body.snow-on .panel{position:relative;}
+body.snow-on :is(.panel,.hero-panel,.modal-box):not(:is(.panel,.hero-panel,.modal-box) *)::after{
+  content:'';position:absolute;left:16px;right:16px;top:-14px;height:32px;z-index:3;pointer-events:none;
+  background:var(--snow-drift) center/100% 100% no-repeat;
+}
+body.snow-on .modal-box::after{left:22px;right:22px;top:-14px;height:34px;}
 .appearance-switch-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--field);}
 .appearance-switch-copy{flex:1;min-width:0;}
 .appearance-switch-copy strong{display:block;font-size:.8rem;}
@@ -3328,6 +3330,7 @@ function applyTheme(key){
   document.documentElement.dataset.theme = activeKey;
   ensureWinterDecor(activeKey);
   r.setProperty('--bg', t.bg);
+  r.setProperty('--snow-color', getAccentContrast(t.bg) === '#ffffff' ? '255,255,255' : '130,160,195');
   r.setProperty('--page-bg', t.pageBg);
   r.setProperty('--card-bg', t.card);
   r.setProperty('--card', t.card);
@@ -5203,12 +5206,10 @@ $('pfAppearanceBtn').addEventListener('click', openAppearanceSettings);
 
 /* ================= Снег и сугробы ================= */
 const SNOW_STORE_KEY = 'fid_snow';
-const SNOW_SELECTOR = '.panel,.hero-panel,.modal-box';
 function isSnowEnabled(){ try{ return localStorage.getItem(SNOW_STORE_KEY) === '1'; }catch(e){ return false; } }
-let snowGradId = 0;
 function snowDriftSvg(w){
   const W = Math.max(140, Math.min(1400, Math.round(w || 420)));
-  const H = 32, top = 13, sc = W < 260 ? .75 : 1, id = 'sg' + (++snowGradId);
+  const H = 32, top = 13, sc = W < 260 ? .75 : 1, id = 'sg';
   const pts = []; let x = 0;
   while(x < W){ pts.push(x); x += 14 + Math.random()*22; }
   pts.push(W);
@@ -5240,69 +5241,52 @@ function snowDriftSvg(w){
     const bx = edge + Math.random()*(W-2*edge);
     blobs += `<ellipse cx="${f(bx)}" cy="${f(top+2)}" rx="${f(7+Math.random()*12)}" ry="${f(2.5+Math.random()*2)}" fill="#fff" opacity=".75"/>`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eaf2fa"/><stop offset="1" stop-color="#b5cbe0"/></linearGradient></defs>`+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eaf2fa"/><stop offset="1" stop-color="#b5cbe0"/></linearGradient></defs>`+
     `<path d="${body}" fill="url(#${id})" stroke="#e4eef8" stroke-width="2.4" stroke-linejoin="round"/>${blobs}`+
     `<path d="${under}" fill="none" stroke="#8fb0d0" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`+
     `<path d="${hi}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
 const Snow = (() => {
-  let layer = null, observer = null, themeObs = null;
-  function updateTone(){
-    const hex = (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim();
-    const m = /^#([\da-f]{6})$/i.exec(hex);
-    let light = false;
-    if(m){ const n = parseInt(m[1],16); light = (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) > 150; }
-    document.body.classList.toggle('snow-light', light);
+  let layer = null;
+  function syncVisibility(){
+    layer.hidden = document.hidden;
   }
   function build(){
     layer = document.createElement('div'); layer.className = 'snow-layer'; layer.setAttribute('aria-hidden','true');
-    const count = Math.max(26, Math.min(70, Math.round(innerWidth*innerHeight/16000)));
+    const mobile = matchMedia('(pointer:coarse), (max-width:760px)').matches;
+    const count = mobile ? 12 : Math.max(26, Math.min(70, Math.round(innerWidth*innerHeight/16000)));
     const frag = document.createDocumentFragment();
     for(let i=0;i<count;i++){
-      const star = Math.random() < .16;
+      const star = !mobile && Math.random() < .16;
       const el = document.createElement('i');
-      el.className = 'snowflake' + (star ? ' star' : '');
+      el.className = mobile ? 'snowflake dot' : star ? 'snowflake star' : 'snowflake';
       const size = star ? 7 + Math.random()*6 : 2 + Math.random()*3.5;
       const dur = 9 + Math.random()*13;
       el.style.cssText = `--x:${(Math.random()*100).toFixed(1)}%;--s:${size.toFixed(1)}px;--o:${(.4+Math.random()*.55).toFixed(2)};` +
         `--d:${dur.toFixed(1)}s;--dl:${(-Math.random()*dur).toFixed(1)}s;--w:${((Math.random()-.5)*60).toFixed(0)}px;` +
         `--sp:${(5+Math.random()*7).toFixed(1)}s;--y:${(Math.random()*100).toFixed(0)}vh;`;
-      el.appendChild(document.createElement('b'));
+      if(!mobile) el.appendChild(document.createElement('b'));
       frag.appendChild(el);
     }
     layer.appendChild(frag);
     document.body.appendChild(layer);
   }
-  function addCaps(root){
-    const list = [];
-    if(root.nodeType === 1 && root.matches && root.matches(SNOW_SELECTOR)) list.push(root);
-    if(root.querySelectorAll) root.querySelectorAll(SNOW_SELECTOR).forEach(el => list.push(el));
-    list.forEach(el => {
-      if(el.querySelector(':scope > .snow-cap')) return;
-      if(el.parentElement && el.parentElement.closest(SNOW_SELECTOR)) return;
-      if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      const c = document.createElement('span'); c.className = 'snow-cap'; c.setAttribute('aria-hidden','true');
-      c.innerHTML = snowDriftSvg(el.offsetWidth);
-      el.insertBefore(c, el.firstChild);
-    });
-  }
   function start(){
-    if(!layer) build();
+    if(layer) return;
+    // Share one SVG across current and future panels.
+    const drift = encodeURIComponent(snowDriftSvg(420));
+    document.body.style.setProperty('--snow-drift', `url("data:image/svg+xml,${drift}")`);
     document.body.classList.add('snow-on');
-    updateTone();
-    themeObs = themeObs || new MutationObserver(updateTone);
-    themeObs.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme','style']});
-    addCaps(document.body);
-    observer = observer || new MutationObserver(muts => {
-      for(const m of muts) m.addedNodes.forEach(n => { if(n.nodeType === 1 && !n.classList.contains('snow-cap') && !n.classList.contains('snow-layer')) addCaps(n); });
-    });
-    observer.observe(document.body, {childList:true, subtree:true});
+    build();
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
   }
   function stop(){
-    if(observer) observer.disconnect();
-    if(themeObs) themeObs.disconnect();
-    document.body.classList.remove('snow-on','snow-light');
-    document.querySelectorAll('.snow-cap').forEach(n => n.remove());
+    document.removeEventListener('visibilitychange', syncVisibility);
+    layer?.remove();
+    layer = null;
+    document.body.classList.remove('snow-on');
+    document.body.style.removeProperty('--snow-drift');
   }
   return { start, stop };
 })();
