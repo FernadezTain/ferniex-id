@@ -1,2179 +1,453 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fernie+ · Оплата подписки</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #171710;
-      --panel: rgba(32, 28, 26, 0.92);
-      --panel-soft: rgba(53, 52, 48, 0.7);
-      --card: rgba(255, 255, 255, 0.08);
-      --card-strong: rgba(255, 255, 255, 0.14);
-      --ink: #f5f0eb;
-      --muted: rgba(245, 240, 235, 0.62);
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.14);
-      --button-soft: #e8e2db;
-      --button-ink: #171710;
-      --green: #67c58d;
-      --violet: #6b5cb8;
-      --blue: #6e8df7;
-      --shadow: 0 28px 60px rgba(0, 0, 0, 0.28);
-      --success: #7dd7a7;
-      --danger: #ef7a7a;
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Inter', sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.05), transparent 18%),
-        radial-gradient(circle at 86% 28%, rgba(164, 121, 148, 0.12), transparent 14%),
-        radial-gradient(circle at 12% 84%, rgba(125, 167, 127, 0.12), transparent 18%),
-        linear-gradient(180deg, #181714, #11110f 100%);
-    }
-
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      inset: auto auto 14% -9% auto;
-      width: 440px;
-      height: 440px;
-      border-radius: 50%;
-      filter: blur(86px);
-      opacity: 0.18;
-      pointer-events: none;
-      background: rgba(197, 170, 143, 0.8);
-    }
-
-    body::after {
-      inset: 7% -10% auto auto;
-      background: rgba(138, 114, 219, 0.25);
-    }
-
-    .page {
-      position: relative;
-      z-index: 1;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 42px 20px 60px;
-      animation: fadeUp 0.6s ease both;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero-shell {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .hero-card,
-    .plan-card,
-    .checkout-panel,
-    .success-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .hero-card {
-      position: relative;
-      overflow: hidden;
-      padding: 28px 30px 26px;
-      min-height: 300px;
-    }
-
-    .hero-card::before {
-      content: "";
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      right: -80px;
-      top: -70px;
-      border-radius: 50%;
-      background: rgba(197, 170, 143, 0.18);
-      filter: blur(28px);
-      animation: drift 14s ease-in-out infinite alternate;
-    }
-
-    @keyframes drift {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(18px, 12px, 0) scale(1.08); }
-    }
-
-    .hero-tag {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(110, 141, 247, 0.12);
-      border: 1px solid rgba(110, 141, 247, 0.42);
-      color: #a9befe;
-      font-size: 0.72rem;
-      line-height: 1;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-weight: 800;
-      margin-bottom: 18px;
-    }
-
-    .hero-title {
-      position: relative;
-      margin: 0;
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(2.6rem, 4.4vw, 4.6rem);
-      line-height: 0.9;
-      letter-spacing: -0.08em;
-      max-width: 1100px;
-    }
-
-    .hero-desc {
-      position: relative;
-      margin-top: 18px;
-      max-width: 640px;
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1.56;
-    }
-
-    .hero-actions {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 30px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 999px;
-      padding: 16px 26px;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--button-soft);
-      color: var(--button-ink);
-      box-shadow: 0 14px 20px rgba(0, 0, 0, 0.18);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--ink);
-      border: 1px solid var(--line-strong);
-    }
-
-    .info-stack {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .info-box {
-      position: relative;
-      min-height: 142px;
-      overflow: hidden;
-      background: linear-gradient(145deg, color-mix(in srgb, var(--info-accent) 12%, var(--panel)), var(--panel));
-      border: 1px solid color-mix(in srgb, var(--info-accent) 28%, var(--line));
-      border-radius: 22px;
-      padding: 22px;
-      color: var(--muted);
-    }
-
-    .info-box:nth-child(1) { --info-accent: #a9befe; }
-    .info-box:nth-child(2) { --info-accent: #7dd7a7; }
-    .info-box:nth-child(3) { --info-accent: #e6b17d; }
-
-    .info-box::before {
-      content: "";
-      position: absolute;
-      width: 120px;
-      height: 120px;
-      right: -38px;
-      top: -48px;
-      border: 1px solid color-mix(in srgb, var(--info-accent) 34%, transparent);
-      border-radius: 50%;
-      box-shadow: 0 0 0 14px color-mix(in srgb, var(--info-accent) 6%, transparent),
-                  0 0 0 30px color-mix(in srgb, var(--info-accent) 4%, transparent);
-      pointer-events: none;
-    }
-
-    .info-label {
-      position: relative;
-      z-index: 1;
-      display: block;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      font-weight: 800;
-      margin-bottom: 12px;
-      color: var(--info-accent);
-    }
-
-    .info-value {
-      position: relative;
-      z-index: 1;
-      color: var(--ink);
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(1.25rem, 2vw, 1.8rem);
-      line-height: 1.15;
-      letter-spacing: -0.045em;
-    }
-
-    .plans-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 26px;
-      margin-top: 12px;
-    }
-
-    .plan-card {
-      position: relative;
-      padding: 22px 20px 18px;
-      overflow: hidden;
-      min-height: 520px;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      animation: floatCard 0.7s ease both;
-    }
-
-    .plan-card.selected {
-      border-color: rgba(169, 190, 254, .7);
-      box-shadow: 0 0 0 2px rgba(169, 190, 254, .12), var(--shadow);
-    }
-
-    .plan-card:nth-child(2) { animation-delay: 0.08s; }
-
-    @keyframes floatCard {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .plan-card.pro {
-      background: linear-gradient(180deg, rgba(140, 110, 233, 0.09), rgba(32, 28, 26, 0.92));
-    }
-
-    .plan-card::before {
-      content: "";
-      position: absolute;
-      width: 200px;
-      height: 200px;
-      right: -70px;
-      top: -80px;
-      border-radius: 50%;
-      filter: blur(26px);
-      background: rgba(196, 160, 160, 0.16);
-    }
-
-    .plan-card.pro::before {
-      background: rgba(117, 99, 223, 0.2);
-    }
-
-    .plan-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--line-strong);
-    }
-
-    .plan-top {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 1;
-    }
-
-    .plan-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .plan-badge.pro {
-      background: rgba(138, 118, 227, 0.18);
-      border-color: rgba(138, 118, 227, 0.34);
-      color: #d6cdfc;
-    }
-
-    .price-row {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      margin-top: 10px;
-      z-index: 1;
-      min-height: 80px;
-    }
-
-    .price-main {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(3rem, 4vw, 4rem);
-      line-height: 1;
-      letter-spacing: -0.08em;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: baseline;
-      white-space: nowrap;
-    }
-
-    .price-digits {
-      display: inline-flex;
-      overflow: hidden;
-      vertical-align: bottom;
-    }
-
-    .price-digit {
-      display: inline-block;
-      height: 1em;
-      overflow: hidden;
-    }
-
-    .price-digit-track {
-      display: flex;
-      flex-direction: column;
-      height: 2em;
-      line-height: 1;
-      transform: translateY(0);
-    }
-
-    .price-digit-track span { flex: 0 0 1em; height: 1em; }
-
-    .price-currency {
-      display: inline-block;
-      margin-left: 0.08em;
-      font-size: 1em;
-      line-height: 1;
-      vertical-align: baseline;
-    }
-
-    .price-currency-slot {
-      display: inline-flex;
-      height: 1em;
-      overflow: hidden;
-      margin-left: 0.08em;
-      vertical-align: bottom;
-    }
-
-    .price-currency-track {
-      display: flex;
-      flex-direction: column;
-      height: 2em;
-      line-height: 1;
-    }
-
-    .price-currency-track span {
-      display: block;
-      flex: 0 0 1em;
-      height: 1em;
-      font-size: 1em;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    .price-detail {
-      color: var(--muted);
-      font-size: 0.96rem;
-      margin-bottom: 12px;
-      font-weight: 600;
-    }
-
-    .plan-title {
-      position: relative;
-      z-index: 1;
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(2.1rem, 3vw, 3rem);
-      line-height: 1;
-      letter-spacing: -0.08em;
-      margin-top: 2px;
-      margin-bottom: 6px;
-    }
-
-    .plan-desc {
-      position: relative;
-      z-index: 1;
-      color: var(--muted);
-      font-size: 0.97rem;
-      line-height: 1.6;
-      min-height: 80px;
-      max-width: 500px;
-    }
-
-    .feature-list {
-      position: relative;
-      z-index: 1;
-      margin: 18px 0 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      list-style: none;
-    }
-
-    .feature-item {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      color: var(--ink);
-      font-size: 0.98rem;
-      line-height: 1.45;
-    }
-
-    .feature-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 6px rgba(103, 197, 141, 0.12);
-      flex: 0 0 auto;
-    }
-
-    .card-divider {
-      position: relative;
-      z-index: 1;
-      height: 1px;
-      margin: 18px 0 14px;
-      background: rgba(255,255,255,0.08);
-    }
-
-    .duration-block {
-      position: relative;
-      z-index: 1;
-      margin-top: auto;
-    }
-
-    .duration-label {
-      display: block;
-      margin-bottom: 10px;
-      color: rgba(255,255,255,0.58);
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .duration-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.12) transparent;
-      padding-bottom: 6px;
-    }
-
-    .duration-option {
-      flex: 0 0 auto;
-      min-width: 90px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      border-radius: 14px;
-      padding: 10px 12px 10px;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
-      text-align: left;
-    }
-
-    .duration-option:hover {
-      transform: translateY(-1px);
-      border-color: var(--line-strong);
-    }
-
-    .duration-option.active {
-      background: rgba(255,255,255,0.12);
-      border-color: rgba(255,255,255,0.2);
-    }
-
-    .duration-option small {
-      color: rgba(255,255,255,0.62);
-      display: block;
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      margin-bottom: 2px;
-    }
-
-    .duration-option strong {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .pay-pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 18px;
-      margin-bottom: 18px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .pay-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: rgba(255,255,255,0.7);
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--line);
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
-      font: inherit;
-      font-size: 0.72rem;
-    }
-
-    .pay-pill:hover { transform: translateY(-1px); border-color: var(--line-strong); }
-
-    .pay-pill.active {
-      color: var(--ink);
-      background: rgba(255,255,255,0.14);
-      border-color: rgba(255,255,255,0.24);
-    }
-
-    .plan-cta {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      background: var(--button-soft);
-      color: var(--button-ink);
-      border: none;
-      border-radius: 18px;
-      padding: 16px 18px;
-      font-size: 1.03rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      margin-top: 6px;
-    }
-
-    .plan-cta.pro {
-      background: rgba(255,255,255,0.18);
-      color: var(--ink);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .plan-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 18px rgba(0, 0, 0, 0.18);
-    }
-
-    .checkout-panel {
-      margin-top: 26px;
-      padding: 22px;
-      overflow: hidden;
-    }
-
-    .checkout-steps {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin: 0 0 24px;
-      position: relative;
-    }
-
-    .checkout-steps::before,
-    .checkout-progress {
-      content: "";
-      position: absolute;
-      left: 12.5%;
-      right: 12.5%;
-      top: 16px;
-      height: 2px;
-      background: var(--line-strong);
-    }
-
-    .checkout-progress {
-      right: auto;
-      width: 0;
-      background: linear-gradient(90deg, #a9befe, #7dd7a7);
-      transition: width .45s cubic-bezier(.22,1,.36,1);
-    }
-
-    .checkout-step {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      justify-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: .72rem;
-      font-weight: 700;
-      text-align: center;
-      transition: color .25s ease;
-    }
-
-    .checkout-step-number {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #272624;
-      border: 1px solid var(--line-strong);
-      color: var(--muted);
-      transition: color .25s ease, background .25s ease, border-color .25s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
-    }
-
-    .checkout-step.active { color: var(--ink); }
-    .checkout-step.active .checkout-step-number,
-    .checkout-step.done .checkout-step-number {
-      color: #171710;
-      background: #c7d5ff;
-      border-color: #c7d5ff;
-      transform: scale(1.08);
-    }
-
-    .checkout-viewport {
-      overflow: clip;
-      transition: height .42s cubic-bezier(.22,1,.36,1);
-    }
-
-    .checkout-track {
-      display: flex;
-      align-items: flex-start;
-      transition: transform .58s cubic-bezier(.22,1,.36,1);
-      will-change: transform;
-    }
-
-    .checkout-slide {
-      flex: 0 0 100%;
-      min-width: 0;
-      padding: 2px 2px 8px;
-    }
-
-    .checkout-slide-heading { margin: 0 0 6px; font-family: 'Syne', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.055em; }
-    .checkout-slide-copy { margin: 0 0 18px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
-
-    .checkout-selection-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .checkout-selection-grid .plan-card { min-height: 0; cursor: pointer; }
-    .checkout-selection-grid .plan-card:hover { transform: translateY(-3px); }
-    .checkout-selection-grid .plan-desc { min-height: 0; }
-
-    .plan-carousel { position: relative; }
-    .plan-carousel-arrow { display: none; }
-
-    .flow-duration-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .flow-duration-option { min-height: 78px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.035); color: var(--ink); text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
-    .flow-duration-option:hover { transform: translateY(-2px); border-color: var(--line-strong); }
-    .flow-duration-option.active { background: rgba(169,190,254,.13); border-color: rgba(169,190,254,.55); }
-    .flow-duration-option strong,.flow-duration-option span { display: block; }
-    .flow-duration-option strong { margin-top: 5px; font-size: .86rem; }
-    .flow-duration-option span { color: var(--muted); font-size: .8rem; }
-
-    .flow-method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .flow-method-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 78px; padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.035); color: var(--ink); text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
-    .flow-method-option:hover { transform: translateY(-2px); border-color: var(--line-strong); }
-    .flow-method-option.active { background: rgba(169,190,254,.13); border-color: rgba(169,190,254,.55); }
-    .flow-method-option:disabled { opacity: .42; cursor: not-allowed; }
-    .flow-method-symbol { width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 13px; background: rgba(255,255,255,.08); font-weight: 800; }
-    .flow-method-copy strong,.flow-method-copy small { display: block; }
-    .flow-method-copy small { margin-top: 4px; color: var(--muted); }
-    .checkout-review { padding: clamp(18px, 4vw, 30px); border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); }
-    .checkout-review-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.065em; margin: 0 0 6px; }
-    .checkout-review-copy { color: var(--muted); margin: 0 0 24px; }
-    .checkout-review-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
-    .checkout-review-row:last-of-type { border-bottom: 0; }
-    .checkout-review-row span { color: var(--muted); }
-    .checkout-review-row strong { text-align: right; }
-    .checkout-pay-button { width: 100%; min-height: 58px; margin-top: 22px; border: 0; border-radius: 16px; padding: 15px 20px; background: linear-gradient(120deg, #e8e2db, #c7d5ff); color: #171710; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; transition: opacity .2s ease, filter .2s ease, transform .2s ease; }
-    .checkout-pay-button:hover:not(:disabled) { transform: translateY(-2px); }
-    .checkout-pay-button:disabled { opacity: .55; filter: grayscale(.55); cursor: wait; }
-    .checkout-pay-button.is-loading { background: #625f5b; color: rgba(255,255,255,.75); }
-    .checkout-spinner { width: 18px; height: 18px; display: inline-block; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -4px; margin-right: 9px; animation: checkoutSpin .7s linear infinite; }
-    @keyframes checkoutSpin { to { transform: rotate(360deg); } }
-    .checkout-inline-status { margin-top: 16px; min-height: 0; }
-    .checkout-inline-status:empty { display: none; }
-    .checkout-status.visible { display: block; }
-    .checkout-status.success { border-color: rgba(125,215,167,.4); color: var(--success); }
-    .checkout-status.error { border-color: rgba(239,122,122,.4); color: var(--danger); }
-    .checkout-status.pending { color: var(--muted); }
-
-    .flow-navigation { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
-    .flow-navigation .checkout-reset { min-width: 110px; }
-    .flow-next { min-width: 150px; background: var(--button-soft); color: var(--button-ink); border: 0; border-radius: 16px; padding: 14px 18px; font: inherit; font-weight: 800; cursor: pointer; }
-    .flow-next:disabled { opacity: .45; cursor: default; }
-
-    .checkout-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .checkout-title {
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.56);
-      font-weight: 800;
-    }
-
-    .checkout-summary {
-      color: var(--ink);
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(1.8rem, 3vw, 2.5rem);
-      letter-spacing: -0.07em;
-      margin-bottom: 14px;
-    }
-
-    .step-box {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 16px 14px 14px;
-      margin-top: 12px;
-      min-width: 0;
-    }
-
-    .step-label {
-      display: block;
-      margin-bottom: 10px;
-      color: rgba(255,255,255,0.62);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .option-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .method-option {
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.03);
-      border-radius: 16px;
-      padding: 14px 14px;
-      text-align: left;
-      color: var(--ink);
-      cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-      min-height: 78px;
-      min-width: 0;
-      width: 100%;
-      overflow-wrap: anywhere;
-    }
-
-    .method-option:hover {
-      transform: translateY(-1px);
-      border-color: var(--line-strong);
-    }
-
-    .method-option.active {
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(255,255,255,0.18);
-    }
-
-    .method-name {
-      display: block;
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .method-sub {
-      display: block;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .checkout-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 18px;
-      flex-wrap: wrap;
-    }
-
-    .checkout-submit {
-      background: var(--button-soft);
-      color: var(--button-ink);
-      border: none;
-      border-radius: 16px;
-      padding: 16px 20px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 12px 20px rgba(0,0,0,0.16);
-    }
-
-    .checkout-reset {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      border-radius: 16px;
-      padding: 16px 18px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .checkout-status {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03);
-      color: rgba(255,255,255,0.74);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      display: none;
-    }
-
-    .checkout-status.visible {
-      display: block;
-    }
-
-    .success-card {
-      margin-top: 22px;
-      padding: 20px 22px;
-      display: none;
-      animation: fadeUp 0.35s ease both;
-    }
-
-    .payment-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 17, 15, 0.74);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-      z-index: 60;
-    }
-
-    .payment-modal-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .payment-modal {
-      width: min(820px, 100%);
-      max-height: min(86vh, 820px);
-      background: rgba(24, 23, 20, 0.96);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 28px;
-      overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .payment-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.02);
-    }
-
-    .payment-modal-header strong {
-      font-size: 0.95rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.72);
-    }
-
-    .payment-close {
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.04);
-      color: var(--ink);
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 1.2rem;
-      line-height: 1;
-    }
-
-    .payment-modal-body {
-      position: relative;
-      width: 100%;
-      min-height: 480px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-    }
-
-    .payment-loader {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 1rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: rgba(17,17,15,0.12);
-      z-index: 1;
-    }
-
-    .payment-modal-frame {
-      width: 100%;
-      height: 480px;
-      border: 0;
-      background: #0f0f0e;
-      display: block;
-    }
-
-    .success-card.show {
-      display: block;
-    }
-
-    .success-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: rgba(125, 215, 167, 0.12);
-      border: 1px solid rgba(125, 215, 167, 0.28);
-      color: var(--success);
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .success-title {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(2rem, 3vw, 2.8rem);
-      letter-spacing: -0.07em;
-      margin: 0 0 8px;
-    }
-
-    .success-text {
-      color: var(--muted);
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    .payment-success-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-      background: #101512;
-      isolation: isolate;
-    }
-
-    .payment-success-screen.active { display: flex; }
-
-    body.payment-success-active { overflow: hidden; }
-    body.payment-success-active .page { animation: none; transform: none; }
-
-    .payment-success-screen::before,
-    .payment-success-screen::after {
-      position: absolute;
-      inset: -50%;
-      z-index: -1;
-      content: "";
-      pointer-events: none;
-    }
-
-    .payment-success-screen::before {
-      background: linear-gradient(118deg, transparent 38%, rgba(99, 255, 166, .02) 45%, rgba(99, 255, 166, .34) 50%, rgba(99, 255, 166, .06) 55%, transparent 62%);
-      transform: translateX(-85%) rotate(-12deg);
-      animation: successLightSweep 1.25s .18s cubic-bezier(.2,.7,.2,1) forwards;
-    }
-
-    .payment-success-screen::after {
-      inset: 0;
-      background: radial-gradient(ellipse at 50% 42%, rgba(70, 221, 128, .2), transparent 48%);
-      opacity: 0;
-      animation: successGlowIn .75s .18s ease-out forwards;
-    }
-
-    .payment-success-screen.cancelled::before {
-      background: linear-gradient(118deg, transparent 38%, rgba(255, 125, 125, .02) 45%, rgba(255, 106, 106, .28) 50%, rgba(255, 125, 125, .05) 55%, transparent 62%);
-    }
-
-    .payment-success-screen.cancelled::after {
-      background: radial-gradient(ellipse at 50% 42%, rgba(226, 86, 79, .17), transparent 48%);
-    }
-
-    @keyframes successLightSweep {
-      to { transform: translateX(85%) rotate(-12deg); }
-    }
-
-    @keyframes successGlowIn { to { opacity: 1; } }
-
-    .payment-success-card {
-      position: relative;
-      z-index: 1;
-      width: min(460px, 100%);
-      padding: clamp(28px, 7vw, 48px);
-      border: 1px solid rgba(174, 255, 201, .19);
-      border-radius: 30px;
-      background: linear-gradient(155deg, rgba(28, 40, 32, .94), rgba(18, 24, 20, .96));
-      box-shadow: 0 30px 100px rgba(0,0,0,.48), 0 0 80px rgba(62, 221, 121, .13);
-      text-align: center;
-      animation: successCardIn .65s .1s cubic-bezier(.2,.9,.25,1.2) both;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    @keyframes successCardIn {
-      from { opacity: 0; transform: translateY(22px) scale(.94); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .payment-success-mark {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 24px;
-      border: 1px solid rgba(150,255,186,.38);
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 25%, #a5ffc0, #3cdb79 68%, #1d9a50);
-      box-shadow: 0 0 0 10px rgba(93, 239, 143, .08), 0 0 48px rgba(83, 255, 139, .42);
-      color: #102016;
-      font-size: 2.8rem;
-      font-weight: 800;
-      animation: successMarkPop .6s .32s cubic-bezier(.2,.9,.25,1.5) both;
-    }
-
-    .payment-success-mark::before,
-    .payment-success-mark::after {
-      position: absolute;
-      inset: -13px;
-      border: 1px solid rgba(137, 255, 175, .22);
-      border-radius: inherit;
-      content: "";
-      animation: successRipple 1.8s .55s ease-out infinite;
-    }
-
-    .payment-success-mark::after { animation-delay: 1.15s; }
-
-    .payment-success-screen.cancelled .payment-success-mark {
-      border-color: rgba(255, 161, 153, .38);
-      background: radial-gradient(circle at 35% 25%, #ffc4bd, #ed6f67 68%, #ae3734);
-      box-shadow: 0 0 0 10px rgba(239, 106, 99, .08), 0 0 48px rgba(255, 100, 95, .34);
-    }
-
-    .payment-success-screen.cancelled .payment-success-mark::before,
-    .payment-success-screen.cancelled .payment-success-mark::after { border-color: rgba(255, 155, 146, .2); }
-
-    .payment-success-screen.cancelled .payment-success-kicker { color: #ffaaa1; }
-
-    @keyframes successMarkPop {
-      from { opacity: 0; transform: scale(.3) rotate(-18deg); }
-      to { opacity: 1; transform: scale(1) rotate(0); }
-    }
-
-    @keyframes successRipple {
-      from { opacity: .7; transform: scale(.78); }
-      to { opacity: 0; transform: scale(1.45); }
-    }
-
-    .payment-success-kicker {
-      margin-bottom: 10px;
-      color: #8ee9aa;
-      font-size: .72rem;
-      font-weight: 800;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-
-    .payment-success-title {
-      margin: 0;
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(2rem, 8vw, 3rem);
-      letter-spacing: -.065em;
-      line-height: 1;
-    }
-
-    .payment-success-copy {
-      margin: 13px 0 0;
-      color: rgba(242, 249, 244, .68);
-      font-size: .95rem;
-      line-height: 1.6;
-    }
-
-    .payment-success-details {
-      margin: 22px 0 24px;
-      padding: 15px 17px;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 16px;
-      background: rgba(255,255,255,.035);
-      color: rgba(242,249,244,.72);
-      font-size: .86rem;
-      line-height: 1.7;
-    }
-
-    .payment-success-details strong { color: #fff; }
-
-    .payment-success-actions { display: grid; gap: 10px; }
-
-    .payment-success-button {
-      display: flex;
-      min-height: 54px;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid transparent;
-      border-radius: 15px;
-      font: inherit;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform .18s ease, filter .18s ease, background .18s ease;
-    }
-
-    .payment-success-button:hover { transform: translateY(-2px); filter: brightness(1.06); }
-    .payment-success-button.primary { background: linear-gradient(115deg, #aaffc0, #61e889); color: #102016; box-shadow: 0 12px 28px rgba(64, 231, 120, .2); }
-    .payment-success-button.secondary { background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.12); color: #f5f0eb; }
-
-    .success-particle {
-      position: absolute;
-      z-index: 0;
-      width: var(--size);
-      height: var(--size);
-      left: var(--x);
-      top: var(--y);
-      border-radius: 50%;
-      background: var(--result-particle, #91ffad);
-      box-shadow: 0 0 16px 3px color-mix(in srgb, var(--result-particle, #67ff91) 65%, transparent);
-      opacity: 0;
-      animation: successParticle var(--duration) var(--delay) ease-out both;
-      pointer-events: none;
-    }
-
-    @keyframes successParticle {
-      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.25); }
-      18% { opacity: .9; }
-      100% { opacity: 0; transform: translate3d(var(--drift), -110px, 0) scale(0); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .payment-success-screen::before,
-      .payment-success-screen::after,
-      .payment-success-card,
-      .payment-success-mark,
-      .payment-success-mark::before,
-      .payment-success-mark::after,
-      .success-particle { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-    }
-
-    .hidden { display: none !important; }
-
-    @media (max-width: 840px) {
-      .hero-shell {
-        grid-template-columns: 1fr;
-      }
-
-      .plan-card {
-        min-height: auto;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .hero-card,
-      .plan-card,
-      .checkout-panel,
-      .success-card {
-        border-radius: 22px;
-      }
-
-      .option-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .checkout-panel { padding: 16px; }
-      .flow-method-grid { grid-template-columns: 1fr; }
-      .flow-duration-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .checkout-step { font-size: .58rem; }
-      .checkout-step-number { width: 30px; height: 30px; }
-      .checkout-steps::before,.checkout-progress { top: 14px; }
-
-      .plan-carousel { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; grid-template-areas: "previous track next"; align-items: center; gap: 7px; overflow: clip; }
-      .plan-carousel-arrow { position: relative; z-index: 3; width: 36px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 13px; background: rgba(255,255,255,.07); color: var(--ink); font-size: 1.25rem; cursor: pointer; transition: background .2s ease, transform .2s ease; }
-      #previousPlanButton { grid-area: previous; }
-      #nextPlanButton { grid-area: next; }
-      .plan-carousel-arrow:active { transform: scale(.94); }
-      .checkout-selection-grid { display: flex; grid-area: track; grid-template-columns: none; gap: 0; width: 100%; min-width: 0; overflow: visible; transition: transform .48s cubic-bezier(.22,1,.36,1); will-change: transform; }
-      .checkout-selection-grid .plan-card { display: flex; flex: 0 0 100%; width: 100%; padding: 18px 15px; }
-      .plan-carousel-arrow:disabled { opacity: .38; cursor: default; }
-
-      .info-stack {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .info-box {
-        min-height: 112px;
-        padding: 18px;
-        border-radius: 18px;
-      }
-
-      .page {
-        padding-left: 14px;
-        padding-right: 14px;
-      }
-
-      .hero-title {
-        font-size: clamp(2.5rem, 10vw, 3.6rem);
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Подписка · FernieID</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Instrument Sans',Arial,sans-serif}
+main{width:min(100% - 28px,480px);margin:auto;padding:max(20px,env(safe-area-inset-top)) 0 max(28px,env(safe-area-inset-bottom))}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 6px 20px}
+a{color:inherit;text-decoration:none}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.8px}
+.brand span,.selected strong{color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,5vw,28px)}
+h1{font-size:26px;letter-spacing:-.9px;line-height:1.15;margin:0 0 20px}
+button,input,select,.primary{font:inherit;color:inherit;border:1px solid var(--line);border-radius:14px;background:var(--field);width:100%;padding:12px;min-height:46px}
+button,select,summary{cursor:pointer}
+button:disabled,select:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#plans button{font-weight:700;padding:12px 4px}
+.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+label,.label{display:block;font-weight:600;margin:18px 0 8px}
+#methods{display:grid;gap:7px}
+#methods button{text-align:left;padding:11px 14px;background:transparent}
+#methods button.selected{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+#methods span{display:flex;align-items:center;gap:10px}
+#methods span:before{content:'';border:1px solid var(--muted);width:14px;height:14px;border-radius:50%;box-sizing:border-box}
+#methods .selected span:before{border:4px solid var(--accent)}
+.primary{display:block;background:var(--ink);color:var(--inkContrast);font-weight:700;text-align:center;border:0;border-radius:999px;margin-top:20px;padding:15px}
+small,summary,#note,#reference{font-size:13px;color:var(--muted)}
+summary{text-align:center;margin:18px auto 10px}
+#note,#reference{overflow-wrap:anywhere;margin:12px 0 0}
+#note:empty,#reference:empty{display:none}
+#status{margin:0}
+#bot,#reset{display:block;text-align:center;margin-top:14px;font-weight:600}
+#reset{border:0;background:none;color:var(--muted);padding:4px;font-size:14px}
+@media(min-width:700px){main{padding-top:7vh}}
+</style>
 </head>
 <body>
-  <div class="page">
-    <div class="hero-shell">
-      <div class="hero-card">
-        <div class="hero-tag">Fernie+</div>
-        <h1 class="hero-title">Подключи подписку<br>и открой новые возможности.</h1>
-        <div class="hero-desc">
-          Выбирай тариф, который подходит тебе: быстрый доступ к фонам профиля, расширенные функции и комфорт в работе с FernieID.
-        </div>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#plans">Смотреть тарифы</a>
-          <a class="btn btn-secondary" href="https://t.me/FernieXBot" target="_blank" rel="noopener noreferrer">Написать в поддержку</a>
-        </div>
-      </div>
+<main>
+<header><a class="brand" href="/">Fernie<span>ID</span></a><a href="/">← В аккаунт</a></header>
+<article>
+<h1 id="title">Оформить подписку</h1>
+<section id="choices">
+<div id="plans" role="group" aria-label="Подписка">
+<button data-plan="fp">Fernie+</button><button data-plan="pro">Fernie+ Pro</button>
+</div>
+<label for="duration">Срок подписки</label>
+<select id="duration"></select>
+<div class="label">Способ оплаты</div>
+<div id="methods" role="group" aria-label="Способ оплаты"></div>
+</section>
+<div role="status" aria-live="polite">
+<p id="status"></p><p id="reference"></p><p id="note"></p>
+</div>
+<a id="bot" href="https://t.me/FernieXBot" hidden>Открыть счёт в Telegram ↗</a>
+<button id="action" class="primary" disabled>Загрузка…</button>
+<a id="home" class="primary" href="/" hidden>Вернуться в FernieID</a>
+<button id="reset" hidden>Вернуться к выбору</button>
+</article>
+<details id="recovery">
+<summary>Уже оплатили через ЮKassa?</summary>
+<form id="lookup">
+<label for="payment">ID платежа ЮKassa</label>
+<input id="payment" required pattern="[A-Za-z0-9_\-]{10,100}" minlength="10" maxlength="100" autocomplete="off" placeholder="Например, 2f…-000f-…">
+<button class="primary">Проверить оплату</button>
+</form>
+</details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+function read(key, storage='localStorage'){
+  try { return window[storage].getItem(key); } catch { return null; }
+}
+function saved(key, storage){
+  try { return JSON.parse(read(key, storage)); } catch { return null; }
+}
+const themes = {
+  "cream": {
+    "accent": "#b64f3f",
+    "bg": "#f6f5f1",
+    "card": "#fffefa",
+    "ink": "#242320",
+    "inkContrast": "#ffffff",
+    "muted": "#65635e",
+    "field": "#f2f1ec",
+    "line": "#e8e6e0"
+  },
+  "noir": {
+    "accent": "#a34739",
+    "bg": "#141516",
+    "card": "#1c1d1e",
+    "ink": "#f1f0eb",
+    "inkContrast": "#171819",
+    "muted": "#aaa9a2",
+    "field": "#242526",
+    "line": "#303132"
+  },
+  "stone": {
+    "accent": "#566b75",
+    "bg": "#f1f3f3",
+    "card": "#ffffff",
+    "ink": "#202526",
+    "inkContrast": "#ffffff",
+    "muted": "#626a6b",
+    "field": "#e9eded",
+    "line": "#e0e5e5"
+  },
+  "sage": {
+    "accent": "#58734f",
+    "bg": "#f2f4ef",
+    "card": "#fffefa",
+    "ink": "#222720",
+    "inkContrast": "#ffffff",
+    "muted": "#626b5d",
+    "field": "#e9ede5",
+    "line": "#e2e7dd"
+  },
+  "midnight": {
+    "accent": "#7788e8",
+    "bg": "#11131c",
+    "card": "#191c29",
+    "ink": "#f0f1fa",
+    "inkContrast": "#11131c",
+    "muted": "#a3a8bb",
+    "field": "#202333",
+    "line": "#2b2f42"
+  },
+  "graphite": {
+    "accent": "#d28d65",
+    "bg": "#191a1c",
+    "card": "#222427",
+    "ink": "#f1f0ed",
+    "inkContrast": "#171819",
+    "muted": "#aaa9a5",
+    "field": "#2a2c30",
+    "line": "#34373b"
+  },
+  "forest": {
+    "accent": "#73b28a",
+    "bg": "#111a16",
+    "card": "#19241e",
+    "ink": "#eff5ef",
+    "inkContrast": "#101713",
+    "muted": "#a0b0a5",
+    "field": "#202d25",
+    "line": "#2d3d33"
+  },
+  "plum": {
+    "accent": "#bd83d6",
+    "bg": "#18131d",
+    "card": "#231b29",
+    "ink": "#f4edf6",
+    "inkContrast": "#17111b",
+    "muted": "#b2a4b8",
+    "field": "#2c2232",
+    "line": "#382c3e"
+  },
+  "burgundy": {
+    "accent": "#e17c82",
+    "bg": "#1b1215",
+    "card": "#27191d",
+    "ink": "#f7edef",
+    "inkContrast": "#1a1013",
+    "muted": "#b7a3a7",
+    "field": "#302126",
+    "line": "#3e292f"
+  },
+  "ocean": {
+    "accent": "#58b6d2",
+    "bg": "#101a20",
+    "card": "#17242c",
+    "ink": "#edf5f7",
+    "inkContrast": "#10171b",
+    "muted": "#9eb1b9",
+    "field": "#1e2d36",
+    "line": "#2a3a43"
+  },
+  "winterlight": {
+    "accent": "#3f7fc0",
+    "bg": "#e6f1f9",
+    "card": "#fbfdff",
+    "ink": "#1d2b3a",
+    "inkContrast": "#ffffff",
+    "muted": "#5b6f84",
+    "field": "#eaf2f8",
+    "line": "#d6e3ee"
+  },
+  "winterdark": {
+    "accent": "#7cb8f0",
+    "bg": "#0b1424",
+    "card": "#132038",
+    "ink": "#eaf3fc",
+    "inkContrast": "#0b1424",
+    "muted": "#9fb3c9",
+    "field": "#1a2a45",
+    "line": "#243756"
+  }
+};
+const theme = themes[read('fid_theme')] || themes.cream;
+for(const [key,value] of Object.entries(theme)) document.documentElement.style.setProperty('--'+key,value);
+const accent = read('fid_accent_color');
+if(/^#[a-f0-9]{6}$/i.test(accent)) document.documentElement.style.setProperty('--accent',accent);
 
-      <div class="info-stack">
-        <div class="info-box">
-          <span class="info-label">Тарифы</span>
-          <div class="info-value">Fernie+ / Pro</div>
-        </div>
-        <div class="info-box">
-          <span class="info-label">Подключение</span>
-          <div class="info-value">Купить и активировать</div>
-        </div>
-        <div class="info-box">
-          <span class="info-label">Платёж</span>
-          <div class="info-value">Через удобный сценарий оплаты</div>
-        </div>
-      </div>
-    </div>
+const session = saved('fid_session') || saved('fernieid_user') || {};
+const userId = query.get('userId') || session.userId || session.id;
+const username = query.get('username') || session.username || 'user';
+const names = {fp:'Fernie+',pro:'Fernie+ Pro'};
+const methods = {seeds:'Семена',dc:'Fernie Coins',stars:'Telegram Stars',yookassa:'ЮKassa'};
+const units = {seeds:'🌱',dc:'FC',stars:'★',yookassa:'₽'};
+const periods = {
+  '1m': {label:'5 минут',yookassa:5,seeds:50,dc:10},
+  '12h':{label:'12 часов',yookassa:29,seeds:750,dc:100},
+  '1d': {label:'1 день',yookassa:1,stars:1},
+  '24h':{label:'24 часа',yookassa:49,seeds:1500,dc:150},
+  '3d': {label:'3 дня',yookassa:89,seeds:3000,dc:300},
+  '7d': {label:'7 дней',yookassa:169,seeds:7500,dc:800,stars:7},
+  '15d':{label:'15 дней',yookassa:299,seeds:20000,dc:2100},
+  '30d':{label:'30 дней',yookassa:349,seeds:37500,dc:4000,stars:20},
+  '6m': {label:'6 месяцев',yookassa:449,seeds:200000,dc:20500,stars:100},
+  '1y': {label:'1 год',yookassa:799,seeds:400000,dc:40500,stars:150}
+};
+let plan = query.get('plan') === 'pro' ? 'pro' : 'fp';
+let duration = query.get('duration') || '30d';
+let method = query.get('method');
+let busy = false, pending = null, timer, retries = 0, purchaseId, paid = false;
+function price(key){
+  return periods[duration][key].toLocaleString('ru-RU')+' '+units[key];
+}
+function render(){
+  const keys = Object.keys(periods).filter(key => plan === 'fp' ? key !== '1d' : key !== '1m');
+  if(!keys.includes(duration)) duration = '30d';
+  $('duration').replaceChildren(...keys.map(key => new Option(periods[key].label,key,false,key===duration)));
+  for(const button of $('plans').children){
+    const active = plan === button.dataset.plan;
+    button.classList.toggle('selected',active);
+    button.setAttribute('aria-pressed',active);
+    button.disabled = busy;
+  }
+  $('duration').disabled = busy;
+  const options = (plan==='fp' ? ['seeds','dc','yookassa'] : ['stars','yookassa']).filter(key => periods[duration][key]);
+  if(!options.includes(method)) method = options[0];
+  $('methods').replaceChildren(...options.map(key => {
+    const button = document.createElement('button');
+    button.className = key===method ? 'row selected' : 'row';
+    button.setAttribute('aria-pressed',key===method);
+    button.disabled = busy;
+    button.innerHTML = '<span>'+methods[key]+'</span><strong>'+price(key)+'</strong>';
+    button.onclick = () => { method = key; changed(); };
+    return button;
+  }));
+  $('action').textContent = busy ? 'Оформляем…' : 'Оплатить '+price(method);
+  $('action').disabled = busy || !userId;
+  $('note').textContent = userId ? '' : 'Чтобы оформить подписку, откройте эту страницу из своего аккаунта FernieID.';
+}
+function changed(){
+  purchaseId = null;
+  render();
+}
+for(const button of $('plans').children) button.onclick = () => { plan = button.dataset.plan; changed(); };
+$('duration').onchange = e => { duration = e.target.value; changed(); };
 
-    <section id="checkoutPanel" class="checkout-panel" aria-live="polite">
-      <div class="checkout-steps" id="checkoutSteps" aria-label="Этапы оформления">
-        <div class="checkout-progress" id="checkoutProgress"></div>
-        <div class="checkout-step active" data-step-indicator="0"><span class="checkout-step-number">1</span><span>Тариф</span></div>
-        <div class="checkout-step" data-step-indicator="1"><span class="checkout-step-number">2</span><span>Срок</span></div>
-        <div class="checkout-step" data-step-indicator="2"><span class="checkout-step-number">3</span><span>Оплата</span></div>
-        <div class="checkout-step" data-step-indicator="3"><span class="checkout-step-number">4</span><span>Подтверждение</span></div>
-      </div>
-      <div class="checkout-viewport" id="checkoutViewport">
-        <div class="checkout-track" id="checkoutTrack">
-          <section class="checkout-slide" data-step="0">
-            <h2 class="checkout-slide-heading">Выбери подписку</h2>
-            <p class="checkout-slide-copy">Сравни возможности и выбери подходящий план.</p>
-            <div class="plan-carousel" id="planCarousel">
-              <button class="plan-carousel-arrow" type="button" id="previousPlanButton" aria-label="Предыдущий тариф">‹</button>
-              <div id="plans" class="checkout-selection-grid"></div>
-              <button class="plan-carousel-arrow" type="button" id="nextPlanButton" aria-label="Следующий тариф">›</button>
-            </div>
-          </section>
-          <section class="checkout-slide" data-step="1">
-            <h2 class="checkout-slide-heading">Выбери срок</h2>
-            <p class="checkout-slide-copy" id="durationStepCopy"></p>
-            <div class="flow-duration-grid" id="durationStepContent"></div>
-            <div class="flow-navigation">
-              <button class="checkout-reset" type="button" data-step-back="0">Назад</button>
-              <button class="flow-next" type="button" data-step-next="2">Дальше</button>
-            </div>
-          </section>
-          <section class="checkout-slide" data-step="2">
-            <h2 class="checkout-slide-heading">Выбери способ оплаты</h2>
-            <p class="checkout-slide-copy">Способ оплаты можно изменить перед подтверждением.</p>
-            <div class="flow-method-grid" id="paymentStepContent"></div>
-            <div class="flow-navigation">
-              <button class="checkout-reset" type="button" data-step-back="1">Назад</button>
-              <button class="flow-next" type="button" data-step-next="3">Дальше</button>
-            </div>
-          </section>
-          <section class="checkout-slide" data-step="3">
-            <div id="reviewStepContent"></div>
-            <div class="checkout-inline-status" id="checkoutStatus"></div>
-            <div class="flow-navigation">
-              <button class="checkout-reset" type="button" data-step-back="2">Изменить</button>
-              <span></span>
-            </div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section id="successCard" class="success-card" aria-live="polite">
-      <div class="success-icon">✓</div>
-      <h2 class="success-title">Подписка оформлена</h2>
-      <p class="success-text">Подписка активируется в течение нескольких секунд. Все настройки уже применены к вашему аккаунту.</p>
-    </section>
-  </div>
-
-  <section class="payment-success-screen" id="paymentSuccessScreen" aria-hidden="true" aria-live="assertive">
-    <div class="payment-success-card">
-      <div class="payment-success-mark" aria-hidden="true">✓</div>
-      <div class="payment-success-kicker">Оплата подтверждена</div>
-      <h1 class="payment-success-title">Всё успешно!</h1>
-      <p class="payment-success-copy" id="paymentSuccessCopy">Подписка активирована и уже доступна в FernieX.</p>
-      <div class="payment-success-details" id="paymentSuccessDetails"></div>
-      <div class="payment-success-actions">
-        <button class="payment-success-button primary" type="button" id="returnFernieIdButton">Вернуться в FernieID</button>
-        <button class="payment-success-button secondary" type="button" id="openFernieBotButton">Открыть бота (@FernieXBot)</button>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    const PLAN_DEFS = {
-      fp: {
-        key: 'fp',
-        badge: 'Стандарт',
-        badgeClass: '',
-        title: 'Fernie+',
-        desc: 'Все базовые возможности — быстрый доступ к фонам профиля, сниженный КД и комфортный набор функций.',
-        features: ['Стиль профиля', 'Сниженный КД', 'Безлимит /ai', 'Эксклюзивные бонусы'],
-        methods: [
-          { id: 'seeds', name: 'Семена', subtitle: 'Оплата внутри FernieID' },
-          { id: 'dc', name: 'Fernie Coins', subtitle: 'Fernie Coins' },
-          { id: 'yookassa', name: 'ЮKassa', subtitle: 'Карта / банкинг' }
-        ],
-        options: [
-          { key: '1m', label: '5 минут', price: 5, seeds: 50, dc: 10, period: '5 минут' },
-          { key: '12h', label: '12 часов', price: 29, seeds: 750, dc: 100, period: '12 часов' },
-          { key: '24h', label: '24 часа', price: 49, seeds: 1500, dc: 150, period: '24 часа' },
-          { key: '3d', label: '3 дня', price: 89, seeds: 3000, dc: 300, period: '3 дня' },
-          { key: '7d', label: '7 дней', price: 169, seeds: 7500, dc: 800, period: '7 дней' },
-          { key: '15d', label: '15 дней', price: 299, seeds: 20000, dc: 2100, period: '15 дней' },
-          { key: '30d', label: '30 дней', price: 349, seeds: 37500, dc: 4000, period: '30 дней', default: true },
-          { key: '6m', label: '6 месяцев', price: 449, seeds: 200000, dc: 20500, period: '6 месяцев' },
-          { key: '1y', label: '1 год', price: 799, seeds: 400000, dc: 40500, period: '1 год' }
-        ]
-      },
-      pro: {
-        key: 'pro',
-        badge: 'Pro',
-        badgeClass: 'pro',
-        title: 'Fernie+ Pro',
-        desc: 'Максимальные возможности — всё минимум с приоритетом, расширенными опциями и премиальной поддержкой.',
-        features: ['Всё из Fernie+', 'Pro-модели ИИ', 'Эксклюзив в игре', 'VIP поддержка'],
-        methods: [
-          { id: 'stars', name: 'Telegram Stars', subtitle: 'Оплата внутри Telegram' },
-          { id: 'yookassa', name: 'ЮKassa', subtitle: 'Карта / банкинг' }
-        ],
-        options: [
-          { key: '1d', label: '1 день', price: 1, period: '1 день' },
-          { key: '12h', label: '12 часов', price: 29, period: '12 часов' },
-          { key: '24h', label: '24 часа', price: 49, period: '24 часа' },
-          { key: '3d', label: '3 дня', price: 89, period: '3 дня' },
-          { key: '7d', label: '7 дней', price: 169, period: '7 дней' },
-          { key: '15d', label: '15 дней', price: 299, period: '15 дней' },
-          { key: '30d', label: '30 дней', price: 349, period: '30 дней', default: true },
-          { key: '6m', label: '6 месяцев', price: 449, period: '6 месяцев' },
-          { key: '1y', label: '1 год', price: 799, period: '1 год' }
-        ]
-      }
-    };
-
-    const checkoutParams = new URLSearchParams(window.location.search);
-    const telegramWebApp = window.Telegram?.WebApp || null;
-    const isTelegramMiniApp = Boolean(telegramWebApp?.initData || (telegramWebApp?.platform && telegramWebApp.platform !== 'unknown'));
-    if (isTelegramMiniApp) {
-      telegramWebApp.ready();
-      telegramWebApp.expand();
-    }
-    const requestedPlan = checkoutParams.get('plan');
-    const initialPlan = PLAN_DEFS[requestedPlan] ? PLAN_DEFS[requestedPlan] : PLAN_DEFS.fp;
-    const requestedDuration = initialPlan.options.find(option => option.key === checkoutParams.get('duration'));
-    const requestedMethod = initialPlan.methods.find(method => method.id === checkoutParams.get('method'));
-
-    const state = {
-      selectedPlan: initialPlan.key,
-      selectedDuration: requestedDuration || null,
-      selectedMethod: requestedMethod?.id || null,
-      displayMethods: { fp: 'seeds', pro: 'stars' },
-      carouselIndex: 0,
-      currentStep: 0,
-      paymentInProgress: false,
-      pendingPaymentId: null,
-      pendingPurchaseId: null,
-      pendingStarsPoll: null,
-      checkingStarsPayment: false
-    };
-
-    const userData = {
-      id: checkoutParams.get('userId'),
-      telegram_id: null,
-      username: checkoutParams.get('username') || 'user'
-    };
-
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>"']/g, character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[character]);
-    }
-
-    function getUserFromState() {
-      if (userData.id) return userData;
-      for (const key of ['fernieid_user', 'fid_session']) {
-        try {
-          const data = JSON.parse(localStorage.getItem(key) || '{}');
-          const id = data.id || data.userId;
-          if (id) {
-            userData.id = id;
-            userData.telegram_id = data.telegram_id || data.telegramId || null;
-            userData.username = data.username || 'user';
-            return userData;
-          }
-        } catch (error) {}
-      }
-      return userData;
-    }
-
-    function getDefaultDuration(planKey) {
-      const plan = PLAN_DEFS[planKey];
-      return plan.options.find(option => option.default) || plan.options[0];
-    }
-
-    function getDisplayMethod(planKey) {
-      const plan = PLAN_DEFS[planKey];
-      const preferred = state.displayMethods[planKey];
-      return plan.methods.some(method => method.id === preferred) ? preferred : plan.methods[0].id;
-    }
-
-    function getStarsAmount(duration) {
-      return ({ '1d': 1, '7d': 7, '30d': 20, '6m': 100, '1y': 150 })[duration.key] || null;
-    }
-
-    function getPriceAmount(duration, method) {
-      if (method === 'stars') return getStarsAmount(duration);
-      if (method === 'seeds') return duration.seeds;
-      if (method === 'dc') return duration.dc;
-      return duration.price;
-    }
-
-    function formatPriceDisplay(amount, methodId) {
-      if (methodId === 'seeds') return `${amount} 🌱`;
-      if (methodId === 'dc') return `${amount} DC`;
-      if (methodId === 'stars') return `${amount} ⭐`;
-      return `${amount} ₽`;
-    }
-
-    function renderPlanCard(planKey) {
-      const plan = PLAN_DEFS[planKey];
-      const carouselIndex = Object.keys(PLAN_DEFS).indexOf(planKey);
-      const selected = state.selectedPlan === planKey;
-      const features = plan.features.map(feature => `<li class="feature-item"><span class="feature-dot"></span><span>${escapeHtml(feature)}</span></li>`).join('');
-      const methods = plan.methods.map(method => `<span class="pay-pill active">${escapeHtml(method.name)}</span>`).join('');
-      return `
-        <article class="plan-card ${planKey === 'pro' ? 'pro' : ''} ${selected ? 'selected' : ''} ${carouselIndex === state.carouselIndex ? 'carousel-active' : ''}" data-plan-card="${planKey}">
-          <div class="plan-top"><span class="plan-badge ${plan.badgeClass}">${escapeHtml(plan.badge)}</span></div>
-          <div class="plan-title">${escapeHtml(plan.title)}</div>
-          <div class="plan-desc">${escapeHtml(plan.desc)}</div>
-          <ul class="feature-list">${features}</ul>
-          <div class="plan-pay-row">${methods}</div>
-          <button class="plan-cta ${planKey === 'pro' ? 'pro' : ''}" type="button" data-select-plan="${planKey}">${selected ? 'Выбрано' : `Выбрать ${escapeHtml(plan.title)}`}</button>
-        </article>`;
-    }
-
-    function renderPlans() {
-      const wrap = document.getElementById('plans');
-      wrap.innerHTML = Object.keys(PLAN_DEFS).map(renderPlanCard).join('');
-      if (window.matchMedia('(max-width: 560px)').matches) {
-        wrap.style.transform = `translateX(-${state.carouselIndex * wrap.clientWidth}px)`;
-      } else {
-        wrap.style.transform = '';
-      }
-      wrap.querySelectorAll('[data-select-plan]').forEach(button => {
-        button.addEventListener('click', () => {
-          const planKey = button.dataset.selectPlan;
-          state.selectedPlan = planKey;
-          state.carouselIndex = Object.keys(PLAN_DEFS).indexOf(planKey);
-          state.selectedDuration = getDefaultDuration(planKey);
-          state.selectedMethod = getDisplayMethod(planKey);
-          state.paymentInProgress = false;
-          state.pendingPurchaseId = null;
-          renderPlans();
-          renderCheckout();
-          showCheckoutStep(1);
-        });
-      });
-
-      const planKeys = Object.keys(PLAN_DEFS);
-      const previous = document.getElementById('previousPlanButton');
-      const next = document.getElementById('nextPlanButton');
-      previous.disabled = state.carouselIndex === 0;
-      next.disabled = state.carouselIndex === planKeys.length - 1;
-      previous.onclick = () => {
-        if (state.carouselIndex === 0) return;
-        state.carouselIndex -= 1;
-        renderPlans();
-      };
-      next.onclick = () => {
-        if (state.carouselIndex >= planKeys.length - 1) return;
-        state.carouselIndex += 1;
-        renderPlans();
-      };
-    }
-
-    function showCheckoutStep(step) {
-      state.currentStep = Math.max(0, Math.min(3, step));
-      const track = document.getElementById('checkoutTrack');
-      const viewport = document.getElementById('checkoutViewport');
-      const slide = track.children[state.currentStep];
-      viewport.scrollTop = 0;
-      track.style.transform = `translateX(-${state.currentStep * viewport.clientWidth}px)`;
-      document.querySelectorAll('[data-step-indicator]').forEach(indicator => {
-        const index = Number(indicator.dataset.stepIndicator);
-        indicator.classList.toggle('active', index === state.currentStep);
-        indicator.classList.toggle('done', index < state.currentStep);
-      });
-      document.getElementById('checkoutProgress').style.width = `${state.currentStep * 25}%`;
-      requestAnimationFrame(() => { viewport.style.height = `${slide.scrollHeight}px`; });
-      document.getElementById('checkoutPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function showInlineStatus(type, message) {
-      const status = document.getElementById('checkoutStatus');
-      status.dataset.message = message;
-      status.dataset.type = type;
-      status.className = `checkout-status ${type} visible`;
-      status.textContent = message;
-    }
-
-    function showPaymentSuccess(plan, duration, method) {
-      if (state.pendingStarsPoll) clearInterval(state.pendingStarsPoll);
-      state.pendingStarsPoll = null;
-      state.paymentInProgress = false;
-      state.pendingPaymentId = null;
-      state.pendingStarsPayment = null;
-      state.pendingPurchaseId = null;
-      sessionStorage.removeItem('fernie_pending_payment');
-      localStorage.removeItem('fernie_pending_payment');
-      sessionStorage.removeItem('fernie_pending_stars');
-      localStorage.removeItem('fernie_pending_stars');
-      document.getElementById('checkoutPanel').classList.add('hidden');
-      document.getElementById('successCard').classList.remove('show');
-      document.getElementById('paymentSuccessCopy').textContent = `${plan.title} подключена на срок ${duration.label}. Подписка уже активна.`;
-      document.getElementById('paymentSuccessDetails').innerHTML =
-        `Тариф: <strong>${escapeHtml(plan.title)}</strong><br>` +
-        `Срок: <strong>${escapeHtml(duration.label)}</strong><br>` +
-        `Оплата: <strong>${escapeHtml(PLAN_DEFS[plan.key].methods.find(item => item.id === method)?.name || method)}</strong>`;
-      const screen = document.getElementById('paymentSuccessScreen');
-      document.body.classList.add('payment-success-active');
-      screen.classList.remove('cancelled');
-      screen.style.setProperty('--result-particle', '#91ffad');
-      screen.querySelector('.payment-success-mark').textContent = '✓';
-      screen.querySelector('.payment-success-kicker').textContent = 'Оплата подтверждена';
-      screen.querySelector('.payment-success-title').textContent = 'Всё успешно!';
-      screen.classList.add('active');
-      screen.setAttribute('aria-hidden', 'false');
-      screen.querySelectorAll('.success-particle').forEach(particle => particle.remove());
-      for (let index = 0; index < 30; index++) {
-        const particle = document.createElement('span');
-        particle.className = 'success-particle';
-        particle.style.setProperty('--x', `${Math.random() * 100}%`);
-        particle.style.setProperty('--y', `${38 + Math.random() * 55}%`);
-        particle.style.setProperty('--size', `${2 + Math.random() * 5}px`);
-        particle.style.setProperty('--drift', `${Math.random() * 140 - 70}px`);
-        particle.style.setProperty('--duration', `${1.2 + Math.random() * 1.3}s`);
-        particle.style.setProperty('--delay', `${Math.random() * .8}s`);
-        screen.appendChild(particle);
-      }
-      telegramWebApp?.HapticFeedback?.notificationOccurred?.('success');
-      telegramWebApp?.expand?.();
-    }
-
-    function showPaymentCancelled(plan, duration) {
-      if (state.pendingStarsPoll) clearInterval(state.pendingStarsPoll);
-      state.pendingStarsPoll = null;
-      state.paymentInProgress = false;
-      state.pendingStarsPayment = null;
-      sessionStorage.removeItem('fernie_pending_stars');
-      localStorage.removeItem('fernie_pending_stars');
-      document.getElementById('checkoutPanel').classList.add('hidden');
-      document.getElementById('successCard').classList.remove('show');
-      document.getElementById('paymentSuccessCopy').textContent = 'Время на оплату истекло. Счёт удалён ботом — оформите подписку ещё раз, если она вам нужна.';
-      document.getElementById('paymentSuccessDetails').innerHTML =
-        `Тариф: <strong>${escapeHtml(plan.title)}</strong><br>Срок: <strong>${escapeHtml(duration.label)}</strong><br>Счёт Telegram Stars больше не действует.`;
-      const screen = document.getElementById('paymentSuccessScreen');
-      document.body.classList.add('payment-success-active');
-      screen.classList.add('cancelled', 'active');
-      screen.style.setProperty('--result-particle', '#ff8f86');
-      screen.querySelector('.payment-success-mark').textContent = '×';
-      screen.querySelector('.payment-success-kicker').textContent = 'Окно оплаты закрыто';
-      screen.querySelector('.payment-success-title').textContent = 'Оплата отменена';
-      screen.setAttribute('aria-hidden', 'false');
-      screen.querySelectorAll('.success-particle').forEach(particle => particle.remove());
-      for (let index = 0; index < 22; index++) {
-        const particle = document.createElement('span');
-        particle.className = 'success-particle';
-        particle.style.setProperty('--x', `${Math.random() * 100}%`);
-        particle.style.setProperty('--y', `${38 + Math.random() * 55}%`);
-        particle.style.setProperty('--size', `${2 + Math.random() * 5}px`);
-        particle.style.setProperty('--drift', `${Math.random() * 140 - 70}px`);
-        particle.style.setProperty('--duration', `${1.2 + Math.random() * 1.3}s`);
-        particle.style.setProperty('--delay', `${Math.random() * .8}s`);
-        screen.appendChild(particle);
-      }
-      telegramWebApp?.HapticFeedback?.notificationOccurred?.('error');
-    }
-
-    async function refreshStarsPaymentStatus(pending = state.pendingStarsPayment) {
-      if (!pending?.paymentId || !pending?.telegramId || state.checkingStarsPayment) return 'pending';
-      state.checkingStarsPayment = true;
-      try {
-        const response = await fetch('/api/fernieplus/pro/check-payment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pay_id: pending.paymentId, telegram_id: pending.telegramId })
-        });
-        const result = await response.json();
-        if (!response.ok || !result?.success) return 'unavailable';
-        if (result.paid) {
-          showPaymentSuccess(pending.plan, pending.duration, 'stars');
-          return 'paid';
-        }
-        if (result.expired || Number(pending.expiresAt) * 1000 <= Date.now()) {
-          showPaymentCancelled(pending.plan, pending.duration);
-          return 'expired';
-        }
-        return 'pending';
-      } catch (error) {
-        return 'unavailable';
-      } finally {
-        state.checkingStarsPayment = false;
-      }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.pendingStarsPayment) {
-        refreshStarsPaymentStatus();
-      }
+async function post(path,body){
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),20000);
+  try{
+    const response = await fetch('/api/fernieplus/'+path,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+      signal:controller.signal,cache:'no-store'
     });
-
-    function startStarsPaymentPolling(pending) {
-      if (state.pendingStarsPoll) clearInterval(state.pendingStarsPoll);
-      const plan = pending.plan || PLAN_DEFS[pending.planKey];
-      const duration = pending.duration || plan?.options.find(option => option.key === pending.durationKey);
-      if (!plan || !duration) return;
-      const deadline = Number(pending.expiresAt) * 1000;
-      const check = async () => {
-        const status = await refreshStarsPaymentStatus({ ...pending, plan, duration });
-        if ((status === 'pending' || status === 'unavailable') && Date.now() >= deadline) {
-          showPaymentCancelled(plan, duration);
-        }
-      };
-      state.pendingStarsPoll = setInterval(check, 2500);
-      check();
+    return await response.json();
+  }finally{ clearTimeout(timeout); }
+}
+const cardKey = 'fernie_pending_payment', starsKey = 'fernie_pending_stars';
+function storeOrder(order,remove=false){
+  const key = order.method==='stars' ? starsKey : cardKey;
+  for(const storage of ['localStorage','sessionStorage']){
+    try{
+      if(!remove) window[storage].setItem(key,JSON.stringify(order));
+      else if(saved(key,storage)?.paymentId===order.paymentId) window[storage].removeItem(key);
+    }catch{}
+  }
+}
+function result(title,message){
+  $('choices').hidden = true;
+  $('title').textContent = title;
+  $('status').textContent = message;
+  $('note').textContent = '';
+  $('reference').textContent = pending?.paymentId ? 'ID платежа · '+pending.paymentId : '';
+}
+function finish(success,message){
+  clearTimeout(timer);
+  if(pending) storeOrder(pending,true);
+  pending = null;
+  result(success ? 'Подписка активирована' : 'Счёт закрыт',message);
+  $('action').hidden = $('bot').hidden = true;
+  $('home').hidden = !success;
+  $('reset').hidden = !userId || success;
+  $('recovery').hidden = success;
+}
+function waitForOrder(order){
+  pending = order;
+  retries = 0;
+  paid = false;
+  $('recovery').open = false;
+  $('action').hidden = false;
+  $('home').hidden = true;
+  $('bot').hidden = order.method!=='stars';
+  $('reset').hidden = !userId;
+  result('Проверяем оплату',order.method==='stars' ? 'Бот отправил счёт в Telegram. На оплату есть 5 минут.' : 'Ждём подтверждения ЮKassa.');
+  check();
+}
+async function check(){
+  if(!pending || busy) return;
+  clearTimeout(timer);
+  busy = $('action').disabled = $('reset').disabled = true;
+  $('action').textContent = 'Проверяем…';
+  $('note').textContent = '';
+  const stars = pending.method==='stars';
+  try{
+    const data = stars
+      ? await post('pro/check-payment',{pay_id:pending.paymentId,telegram_id:pending.telegramId})
+      : await post('checkout-status',{token:pending.token,paymentId:pending.paymentId});
+    if(data.paymentId) pending.paymentId = data.paymentId;
+    if(!stars && data.paymentId && ['pending','paid'].includes(data.status)){
+      pending.createdAt ||= Date.now();
+      storeOrder(pending);
     }
+    if(data.success && (stars ? data.paid : data.status==='activated')){
+      const tier = stars ? 'pro' : data.planType;
+      const key = stars ? pending.durationKey : data.durationKey;
+      const until = data.end_time ? ' Действует до '+new Date(data.end_time*1000).toLocaleString('ru-RU')+'.' : '';
+      finish(true,names[tier]+' · '+periods[key].label+'.'+until);
+    }else if(data.success && (stars ? data.expired : data.status==='canceled')){
+      finish(false,stars ? 'Срок действия счёта Telegram истёк.' : 'ЮKassa отменила платёж.');
+    }else if(data.status==='paid'){
+      paid = true;
+      $('reset').hidden = true;
+      result('Оплата получена','Ждём активации подписки. Повторно платить не нужно.');
+    }else if(!data.success) throw new Error();
+    else if(!paid) result('Ожидаем оплату',stars ? 'Счёт в личных сообщениях @FernieXBot действует 5 минут.' : 'ЮKassa ещё обрабатывает платёж. Статус обновится автоматически.');
+  }catch{
+    result(paid ? 'Оплата получена' : 'Нет ответа о статусе','Повторите проверку позже. Если деньги списаны, не платите повторно.');
+  }finally{
+    busy = $('action').disabled = $('reset').disabled = false;
+    $('action').textContent = 'Проверить оплату';
+    if(pending && !document.hidden){
+      retries++;
+      if(retries < 60) timer = setTimeout(check,retries<10 ? 3000 : 6000);
+      else $('note').textContent = 'Автопроверка приостановлена. Если деньги списаны, передайте ID платежа в поддержку FernieID.';
+    }
+  }
+}
 
-    document.getElementById('returnFernieIdButton').addEventListener('click', () => {
-      if (isTelegramMiniApp && telegramWebApp?.close) {
-        telegramWebApp.close();
+async function pay(){
+  if(busy || !userId) return;
+  busy = true;
+  render();
+  const amount = periods[duration][method];
+  const base = {userId,username,plan_key:duration,method,amount};
+  try{
+    if(method==='yookassa'){
+      const data = await post('create-payment',{userId,username,planKey:duration,planType:plan,
+        amount,planLabel:names[plan],source:'oplatapodpiski'});
+      if(!data.success || !data.paymentId || !data.confirmationUrl){
+        $('note').textContent = data.error || 'Не удалось создать счёт.';
         return;
       }
-      const previous = document.referrer;
-      try {
-        const previousUrl = new URL(previous);
-        if (previousUrl.hostname === 'ferniex-id.vercel.app' || previousUrl.hostname.endsWith('.ferniex.ru')) {
-          window.location.assign(previous);
-          return;
-        }
-      } catch (error) {}
-      window.location.assign('https://ferniex-id.vercel.app/');
-    });
-
-    document.getElementById('openFernieBotButton').addEventListener('click', () => {
-      const botUrl = 'https://t.me/FernieXBot';
-      if (isTelegramMiniApp && telegramWebApp?.openTelegramLink) {
-        telegramWebApp.openTelegramLink(botUrl);
+      const order = {paymentId:data.paymentId,planType:plan,durationKey:duration,method,userId,createdAt:Date.now()};
+      storeOrder(order);
+      busy = false;
+      waitForOrder(order);
+      const tg = window.Telegram?.WebApp;
+      if(tg?.initData && tg.openLink) tg.openLink(data.confirmationUrl);
+      else location.assign(data.confirmationUrl);
+    }else if(method==='stars'){
+      const data = await post('pro/create-stars-invoice',base);
+      if(!data.success || !data.payment_id || !data.telegram_id){
+        $('note').textContent = data.error || 'Не удалось отправить счёт в Telegram.';
         return;
       }
-      window.open(botUrl, '_blank', 'noopener,noreferrer');
-    });
-
-    function renderCheckout() {
-      const plan = PLAN_DEFS[state.selectedPlan];
-      const duration = state.selectedDuration || getDefaultDuration(state.selectedPlan);
-      const method = state.selectedMethod || getDisplayMethod(state.selectedPlan);
-      const durationGrid = document.getElementById('durationStepContent');
-      const methodGrid = document.getElementById('paymentStepContent');
-      const status = document.getElementById('checkoutStatus');
-
-      document.getElementById('durationStepCopy').textContent = `План ${plan.title}. Выбери, на какой срок подключить подписку.`;
-      durationGrid.innerHTML = plan.options.map(option => {
-        const price = getPriceAmount(option, method);
-        const unavailable = method === 'stars' && price === null;
-        return `<button type="button" class="flow-duration-option ${duration.key === option.key ? 'active' : ''}" data-duration-key="${option.key}">
-          <span>${escapeHtml(option.label)}</span>
-          <strong>${unavailable ? 'Цена только в ЮKassa' : formatPriceDisplay(price, method)}</strong>
-        </button>`;
-      }).join('');
-
-      methodGrid.innerHTML = plan.methods.map(item => {
-        const unavailable = item.id === 'stars' && getStarsAmount(duration) === null;
-        return `<button type="button" class="flow-method-option ${method === item.id ? 'active' : ''}" data-payment-method="${item.id}" ${unavailable ? 'disabled' : ''}>
-          <span class="flow-method-symbol">${item.id === 'yookassa' ? '₽' : item.id === 'seeds' ? '🌱' : item.id === 'dc' ? 'DC' : '⭐'}</span>
-          <span class="flow-method-copy"><strong>${escapeHtml(item.name)}</strong><small>${unavailable ? 'Для этого срока выбери YooKassa' : escapeHtml(item.subtitle)}</small></span>
-        </button>`;
-      }).join('');
-
-      const selectedMethod = plan.methods.find(item => item.id === method);
-      const payableAmount = getPriceAmount(duration, method);
-      document.getElementById('reviewStepContent').innerHTML = `
-        <div class="checkout-review">
-          <h2 class="checkout-review-title">Подписка почти ваша!</h2>
-          <p class="checkout-review-copy">Проверьте данные и проведите оплату.</p>
-          <div class="checkout-review-row"><span>Подписка</span><strong>${escapeHtml(plan.title)}</strong></div>
-          <div class="checkout-review-row"><span>Срок</span><strong>${escapeHtml(duration.label)}</strong></div>
-          <div class="checkout-review-row"><span>Способ оплаты</span><strong>${escapeHtml(selectedMethod?.name || 'ЮKassa')}</strong></div>
-          <button class="checkout-pay-button" id="checkoutPayButton" type="button" ${state.paymentInProgress ? 'disabled' : ''}>Оплатить ${formatPriceDisplay(payableAmount ?? duration.price, method)}</button>
-        </div>`;
-
-      if (status.dataset.message) {
-        status.className = `checkout-status ${status.dataset.type || ''} visible`;
-        status.textContent = status.dataset.message;
-      }
-
-      durationGrid.querySelectorAll('[data-duration-key]').forEach(button => {
-        button.addEventListener('click', () => {
-          state.selectedDuration = plan.options.find(option => option.key === button.dataset.durationKey);
-          state.pendingPurchaseId = null;
-          if (state.selectedMethod === 'stars' && getStarsAmount(state.selectedDuration) === null) {
-            state.selectedMethod = 'yookassa';
-          }
-          renderCheckout();
-          showCheckoutStep(1);
-        });
-      });
-      methodGrid.querySelectorAll('[data-payment-method]').forEach(button => {
-        button.addEventListener('click', () => {
-          state.selectedMethod = button.dataset.paymentMethod;
-          state.pendingPurchaseId = null;
-          renderCheckout();
-          showCheckoutStep(2);
-        });
-      });
-      document.querySelectorAll('[data-step-back]').forEach(button => {
-        button.onclick = () => showCheckoutStep(Number(button.dataset.stepBack));
-      });
-      document.querySelectorAll('[data-step-next]').forEach(button => {
-        button.onclick = () => {
-          const nextStep = Number(button.dataset.stepNext);
-          if (nextStep === 3 && method === 'stars' && getStarsAmount(duration) === null) return;
-          showCheckoutStep(nextStep);
-        };
-      });
-      document.getElementById('checkoutPayButton')?.addEventListener('click', handleCheckoutPayment);
-      showCheckoutStep(state.currentStep);
+      const order = {paymentId:data.payment_id,telegramId:data.telegram_id,planKey:plan,durationKey:duration,
+        expiresAt:data.expires_at,method,userId,createdAt:Date.now()};
+      storeOrder(order);
+      busy = false;
+      waitForOrder(order);
+    }else{
+      purchaseId ||= crypto.randomUUID();
+      const data = await post('activate',{...base,request_id:purchaseId});
+      if(data.success) finish(true,names[plan]+' · '+periods[duration].label);
+      else $('note').textContent = data.error || 'Не удалось подтвердить покупку.';
     }
-
-    async function handleCheckoutPayment() {
-      if (state.paymentInProgress) return;
-      const plan = PLAN_DEFS[state.selectedPlan];
-      const duration = state.selectedDuration || getDefaultDuration(state.selectedPlan);
-      const method = state.selectedMethod || getDisplayMethod(state.selectedPlan);
-      const button = document.getElementById('checkoutPayButton');
-      const price = getPriceAmount(duration, method);
-
-      if (method === 'yookassa' && state.pendingPaymentId) {
-        state.paymentInProgress = true;
-        button.disabled = true;
-        button.classList.add('is-loading');
-        button.innerHTML = '<span class="checkout-spinner"></span>Проверяем оплату…';
-        const paid = await pollYookassaStatus(state.pendingPaymentId, plan, duration);
-        state.paymentInProgress = false;
-        button.classList.remove('is-loading');
-        if (paid) {
-          state.pendingPaymentId = null;
-          sessionStorage.removeItem('fernie_pending_payment');
-          localStorage.removeItem('fernie_pending_payment');
-          button.textContent = 'Оплачено ✓';
-        } else {
-          button.disabled = false;
-          button.textContent = state.pendingPaymentId
-            ? `Проверить оплату ${formatPriceDisplay(price, method)}`
-            : `Оплатить ${formatPriceDisplay(price, method)}`;
-        }
-        return;
-      }
-
-      if (method === 'yookassa') {
-        state.paymentInProgress = true;
-        button.disabled = true;
-        button.classList.add('is-loading');
-        button.innerHTML = '<span class="checkout-spinner"></span>Готовим оплату…';
-        const created = await startYookassaFlow(plan, duration);
-        if (!created) {
-          state.paymentInProgress = false;
-          button.disabled = false;
-          button.classList.remove('is-loading');
-          button.textContent = `Повторить оплату ${formatPriceDisplay(duration.price, method)}`;
-        }
-        return;
-      }
-
-      if (method === 'stars') {
-        if (state.pendingStarsPayment) {
-          state.paymentInProgress = true;
-          button.disabled = true;
-          button.classList.add('is-loading');
-          button.innerHTML = '<span class="checkout-spinner"></span>Проверяем оплату…';
-          try {
-            const result = await refreshStarsPaymentStatus();
-            if (result === 'pending' || result === 'unavailable') {
-              state.paymentInProgress = false;
-              button.disabled = false;
-              button.classList.remove('is-loading');
-              button.textContent = `Проверить оплату ${formatPriceDisplay(getStarsAmount(duration), 'stars')}`;
-              showInlineStatus(result === 'pending' ? 'pending' : 'error', result === 'pending'
-                ? 'Счёт уже отправлен в личные сообщения от FernieXBot. Оплатите его до истечения 5 минут.'
-                : 'Не удалось проверить платёж. Попробуйте ещё раз.');
-            }
-          } catch (error) {
-            state.paymentInProgress = false;
-            button.disabled = false;
-            button.classList.remove('is-loading');
-            button.textContent = `Проверить оплату ${formatPriceDisplay(getStarsAmount(duration), 'stars')}`;
-            showInlineStatus('error', 'Не удалось проверить оплату. Попробуйте ещё раз.');
-          }
-          return;
-        }
-        state.paymentInProgress = true;
-        button.disabled = true;
-        button.classList.add('is-loading');
-        button.innerHTML = '<span class="checkout-spinner"></span>Ожидаем оплату в Telegram…';
-        if (!await openStarsPayment(plan, duration)) {
-          state.paymentInProgress = false;
-          button.disabled = false;
-          button.classList.remove('is-loading');
-          button.textContent = `Оплатить ${formatPriceDisplay(getStarsAmount(duration) ?? duration.price, 'stars')}`;
-        }
-        return;
-      }
-
-      state.paymentInProgress = true;
-      button.disabled = true;
-      button.classList.add('is-loading');
-      button.innerHTML = '<span class="checkout-spinner"></span>Оплата обрабатывается…';
-      showInlineStatus('pending', 'Ожидаем ответ сервера. Не закрывайте страницу.');
-
-      const user = getUserFromState();
-      if (!user.id) {
-        state.paymentInProgress = false;
-        button.disabled = false;
-        button.classList.remove('is-loading');
-        button.textContent = `Оплатить ${formatPriceDisplay(price, method)}`;
-        showInlineStatus('error', 'Аккаунт не передан. Откройте оплату через раздел «Подписка» в личном кабинете FernieID.');
-        return;
-      }
-      try {
-        const response = await fetch('/api/fernieplus/activate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: user.id,
-            plan_key: duration.key,
-            method,
-            amount: price,
-            request_id: state.pendingPurchaseId || (state.pendingPurchaseId = crypto.randomUUID()),
-            username: user.username
-          })
-        });
-        const data = await response.json();
-        if (!data?.success) throw new Error(data?.error || 'Оплату не удалось подтвердить.');
-        showPaymentSuccess(plan, duration, method);
-      } catch (error) {
-        state.paymentInProgress = false;
-        showInlineStatus('error', error.message || 'Не удалось выполнить оплату. Попробуйте ещё раз.');
-        button.disabled = false;
-        button.classList.remove('is-loading');
-        button.textContent = `Повторить оплату ${formatPriceDisplay(price, method)}`;
-      }
+  }catch{
+    $('note').textContent = 'Не удалось получить ответ. Проверьте подписку в FernieID перед новой покупкой.';
+  }finally{
+    if(!pending){
+      busy = false;
+      const note = $('note').textContent;
+      render();
+      $('note').textContent = note;
     }
-
-    async function startYookassaFlow(plan, duration) {
-      const user = getUserFromState();
-      const amount = Number(getPriceAmount(duration, 'yookassa'));
-      try {
-        const response = await fetch('/api/fernieplus/create-payment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: user.id,
-            planKey: duration.key,
-            planType: plan.key,
-            planLabel: plan.title,
-            amount,
-            telegramId: user.telegram_id || user.id || null,
-            username: user.username || 'user',
-            source: 'oplatapodpiski'
-          })
-        });
-        const data = await response.json();
-        if (!data?.success) {
-          showInlineStatus('error', data?.error || 'Не удалось создать платёж YooKassa.');
-          return false;
-        }
-
-        const paymentId = data.paymentId || data.id;
-        const pending = {
-          paymentId,
-          planKey: plan.key,
-          planType: plan.key,
-          durationKey: duration.key,
-          method: 'yookassa',
-          amount,
-          createdAt: Date.now()
-        };
-        sessionStorage.setItem('fernie_pending_payment', JSON.stringify(pending));
-        localStorage.setItem('fernie_pending_payment', JSON.stringify(pending));
-        showInlineStatus('pending', 'Переходим в YooKassa. После оплаты вернитесь на эту страницу.');
-        const confirmationUrl = data.confirmationUrl || data.confirmation_url || 'https://yookassa.ru';
-        if (isTelegramMiniApp && telegramWebApp?.openLink) telegramWebApp.openLink(confirmationUrl);
-        else window.location.assign(confirmationUrl);
-        return true;
-      } catch (error) {
-        showInlineStatus('error', error.message || 'Ошибка подключения к YooKassa. Попробуйте ещё раз.');
-        return false;
-      }
-    }
-
-    async function activateSubscription(method, plan, duration, paymentId) {
-      const user = getUserFromState();
-      const endpoint = plan.key === 'pro' ? '/api/fernieplus/pro/activate' : '/api/fernieplus/activate';
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: user.id,
-            telegram_id: user.telegram_id || user.id,
-            plan_key: duration.key,
-            method,
-            amount: Number(getPriceAmount(duration, method)),
-            payment_id: paymentId,
-            username: user.username || 'user'
-          })
-        });
-        const data = await response.json();
-        if (!data?.success) {
-          if (/не подтверждён|не соответствует|не совпадают/i.test(data?.error || '')) {
-            state.pendingPaymentId = null;
-            sessionStorage.removeItem('fernie_pending_payment');
-            localStorage.removeItem('fernie_pending_payment');
-          }
-          showInlineStatus('error', data?.error || 'Не удалось активировать подписку после оплаты.');
-          return false;
-        }
-        showPaymentSuccess(plan, duration, method);
-        return true;
-      } catch (error) {
-        showInlineStatus('error', 'Оплата подтверждена, но не удалось активировать подписку. Повторите проверку или обратитесь в поддержку.');
-        return false;
-      }
-    }
-
-    async function pollYookassaStatus(paymentId, plan, duration) {
-      try {
-        const response = await fetch(`/api/fernieplus/payment-status/${encodeURIComponent(paymentId)}`);
-        const data = await response.json();
-        if (data?.success && ['succeeded', 'paid'].includes(data.status)) {
-          return await activateSubscription('yookassa', plan, duration, paymentId);
-        }
-        if (data?.success && ['canceled', 'failed', 'rejected'].includes(data.status)) {
-          showInlineStatus('error', 'Платёж отменён или отклонён. Можно выбрать другой способ оплаты.');
-          return false;
-        }
-        showInlineStatus('pending', 'Платёж ещё не подтверждён. После оплаты нажмите «Проверить оплату».');
-        return false;
-      } catch (error) {
-        showInlineStatus('error', 'Не удалось проверить статус YooKassa. Повторите попытку.');
-        return false;
-      }
-    }
-
-    async function openStarsPayment(plan, duration) {
-      const user = getUserFromState();
-      if (!user.id) {
-        showInlineStatus('error', 'Откройте оформление подписки из своего аккаунта FernieID.');
-        return false;
-      }
-      if (!getStarsAmount(duration)) {
-        showInlineStatus('error', 'Для выбранного срока Telegram Stars недоступны. Выберите YooKassa.');
-        return false;
-      }
-      let invoice;
-      try {
-        const response = await fetch('/api/fernieplus/pro/create-stars-invoice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: user.id, plan_key: duration.key })
-        });
-        invoice = await response.json();
-        if (!response.ok || !invoice?.success || !invoice.payment_id || !invoice.telegram_id || !invoice.expires_at) {
-          throw new Error(invoice?.error || 'Не удалось создать счёт Telegram Stars.');
-        }
-      } catch (error) {
-        showInlineStatus('error', error.message || 'Не удалось создать счёт Telegram Stars.');
-        return false;
-      }
-
-      const paymentId = invoice.payment_id;
-      const telegramId = String(invoice.telegram_id);
-      const pending = {
-        paymentId, telegramId, planKey: plan.key, durationKey: duration.key,
-        expiresAt: Number(invoice.expires_at)
-      };
-      state.pendingStarsPayment = { ...pending, plan, duration };
-      sessionStorage.setItem('fernie_pending_stars', JSON.stringify(pending));
-      localStorage.setItem('fernie_pending_stars', JSON.stringify(pending));
-      showInlineStatus('pending', 'Бот отправил счёт в личные сообщения. Перейдите в чат с FernieXBot, оплатите его в течение 5 минут и вернитесь сюда — статус обновится автоматически.');
-      startStarsPaymentPolling(state.pendingStarsPayment);
-      return true;
-    }
-
-    async function resumePendingYookassaStatus() {
-      let pending;
-      try {
-        pending = JSON.parse(sessionStorage.getItem('fernie_pending_payment') || localStorage.getItem('fernie_pending_payment') || 'null');
-      } catch (error) {
-        return;
-      }
-      if (!pending?.paymentId) return;
-
-      const planKey = pending.planType || pending.planKey || 'fp';
-      const plan = PLAN_DEFS[planKey] || PLAN_DEFS.fp;
-      const duration = plan.options.find(option => option.key === pending.durationKey) || getDefaultDuration(plan.key);
-      state.selectedPlan = plan.key;
-      state.selectedDuration = duration;
-      state.selectedMethod = 'yookassa';
-      state.currentStep = 3;
-      state.paymentInProgress = true;
-      renderPlans();
-      renderCheckout();
-      showInlineStatus('pending', 'Проверяем статус платежа YooKassa…');
-      showCheckoutStep(3);
-
-      const button = document.getElementById('checkoutPayButton');
-      button.disabled = true;
-      button.classList.add('is-loading');
-      button.innerHTML = '<span class="checkout-spinner"></span>Проверяем оплату…';
-      const result = await pollYookassaStatus(pending.paymentId, plan, duration);
-      if (result) return;
-      state.paymentInProgress = false;
-      button.disabled = false;
-      button.classList.remove('is-loading');
-      state.pendingPaymentId = pending.paymentId;
-      button.textContent = `Проверить оплату ${formatPriceDisplay(duration.price, 'yookassa')}`;
-    }
-
-    function resumePendingStarsPayment() {
-      let pending;
-      try {
-        pending = JSON.parse(sessionStorage.getItem('fernie_pending_stars') || localStorage.getItem('fernie_pending_stars') || 'null');
-      } catch (error) {
-        return;
-      }
-      if (!pending?.paymentId || !pending?.telegramId) return;
-      const plan = PLAN_DEFS[pending.planKey];
-      const duration = plan?.options.find(option => option.key === pending.durationKey);
-      if (!plan || !duration) return;
-      state.selectedPlan = plan.key;
-      state.selectedDuration = duration;
-      state.selectedMethod = 'stars';
-      state.pendingStarsPayment = { ...pending, plan, duration };
-      state.currentStep = 3;
-      renderPlans();
-      renderCheckout();
-      showInlineStatus('pending', 'Вернулись из Telegram? Нажмите, чтобы проверить оплату Stars.');
-      showCheckoutStep(3);
-      startStarsPaymentPolling(state.pendingStarsPayment);
-    }
-
-    window.addEventListener('resize', () => {
-      const viewport = document.getElementById('checkoutViewport');
-      const track = document.getElementById('checkoutTrack');
-      if (!viewport || !track?.children[state.currentStep]) return;
-      track.style.transform = `translateX(-${state.currentStep * viewport.clientWidth}px)`;
-      viewport.style.height = `${track.children[state.currentStep].scrollHeight}px`;
-        const plans = document.getElementById('plans');
-        if (plans && window.matchMedia('(max-width: 560px)').matches) {
-          plans.style.transform = `translateX(-${state.carouselIndex * plans.clientWidth}px)`;
-        }
-    });
-
-    renderPlans();
-    renderCheckout();
-    getUserFromState();
-    resumePendingStarsPayment();
-    resumePendingYookassaStatus();
-  </script>
+  }
+}
+$('action').onclick = () => pending ? check() : pay();
+$('reset').onclick = () => {
+  if(busy) return;
+  clearTimeout(timer);
+  if(pending) storeOrder(pending,true);
+  pending = null;
+  const url = new URL(location.href);
+  url.searchParams.delete('order');
+  history.replaceState(null,'',url);
+  $('action').hidden = $('choices').hidden = false;
+  $('reset').hidden = $('bot').hidden = true;
+  $('status').textContent = $('reference').textContent = '';
+  $('title').textContent = 'Оформить подписку';
+  changed();
+};
+$('lookup').onsubmit = e => {
+  e.preventDefault();
+  if(busy) return;
+  const paymentId = $('payment').value.trim();
+  if(/^[A-Za-z0-9_-]{10,100}$/.test(paymentId)) waitForOrder({paymentId,method:'yookassa'});
+  else $('payment').reportValidity();
+};
+function resume(){
+  if(!document.hidden && pending && !busy){ retries = 0; check(); }
+}
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',e=>{ if(e.persisted) resume(); });
+window.addEventListener('focus',resume);
+render();
+const token = query.get('order');
+const orders = [cardKey,starsKey].flatMap(key=>['sessionStorage','localStorage'].map(storage=>{
+  const order = saved(key,storage);
+  if(!order?.paymentId || (userId && order.userId && String(userId)!==String(order.userId))) return null;
+  return {...order,method:key===starsKey ? 'stars' : 'yookassa'};
+})).filter(Boolean).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+if(token) waitForOrder({token,method:'yookassa'});
+else if(orders.length) waitForOrder(orders[0]);
+</script>
 </body>
 </html>
