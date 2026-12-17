@@ -21,9 +21,9 @@ app.use((req, res, next) => {
 
   // Логируем входящий запрос
   if (req.method !== 'OPTIONS') {
-    const isPrivateChat = req.path.startsWith('/api/social/chats') || req.path === '/api/social/chat-users';
-    const body = isPrivateChat
-      ? '[private chat payload omitted]'
+    const isPrivatePayload = req.path.startsWith('/api/social/chats') || req.path === '/api/social/chat-users' || req.path.startsWith('/api/fernieplus/');
+    const body = isPrivatePayload
+      ? '[private payload omitted]'
       : req.body && Object.keys(req.body).length
       ? JSON.stringify(sanitizeLog(req.body))
       : '—';
@@ -37,8 +37,8 @@ app.use((req, res, next) => {
   res.json = (data) => {
     const ms = Date.now() - start;
     const status = data?.success === false ? '❌' : '✅';
-    const isPrivateChat = req.path.startsWith('/api/social/chats') || req.path === '/api/social/chat-users';
-    const logged = isPrivateChat ? { success:data?.success, count:data?.messages?.length ?? data?.chats?.length ?? data?.users?.length }
+    const isPrivatePayload = req.path.startsWith('/api/social/chats') || req.path === '/api/social/chat-users' || req.path.startsWith('/api/fernieplus/');
+    const logged = isPrivatePayload ? { success:data?.success, count:data?.messages?.length ?? data?.chats?.length ?? data?.users?.length }
       : data && typeof data === 'object' && !Array.isArray(data) ? sanitizeLog(data) : data;
     console.log(`📤 [${req.method} ${req.path}] ${status} ${ms}ms → ${JSON.stringify(logged).slice(0, 200)}`);
     return origJson(data);
@@ -5772,7 +5772,11 @@ function getYookassaAuthHeader() {
 }
 
 function getYookassaReturnUrl(req) {
-  const sources = [req.get('origin'), req.get('referer'), process.env.SITE_ORIGIN];
+  // Some WebViews omit Origin and Referer. Prefer the checkout host over the global default.
+  const requestHost = (req.get('host') || '').toLowerCase();
+  const checkoutOrigin = ['ferniex.ru', 'www.ferniex.ru', 'ferniex-id.vercel.app'].includes(requestHost)
+    ? `https://${requestHost}` : null;
+  const sources = [req.get('origin'), req.get('referer'), checkoutOrigin, process.env.SITE_ORIGIN];
   for (const source of sources) {
     if (!source) continue;
     try {
@@ -5787,7 +5791,8 @@ function getYookassaReturnUrl(req) {
   return null;
 }
 
-async function verifyYookassaPayment({ paymentId, userId, telegramId, planKey, planType, amount }) {
+async function loadYookassaPayment(paymentId) {
+  if (typeof paymentId !== 'string' || !/^[A-Za-z0-9_-]{10,100}$/.test(paymentId)) throw new Error('Некорректный ID платежа');
   if (YOOKASSA_DEMO_MODE || !getYookassaAuthHeader()) {
     throw new Error('YooKassa не настроена для приёма реальных платежей');
   }
@@ -5796,11 +5801,17 @@ async function verifyYookassaPayment({ paymentId, userId, telegramId, planKey, p
   });
   const payment = await response.json();
   if (!response.ok) throw new Error(payment?.description || 'Не удалось проверить платёж YooKassa');
+  if (payment.id !== paymentId) throw new Error('Не совпадает ID платежа');
+  return payment;
+}
+
+async function verifyYookassaPayment({ paymentId, userId, telegramId, planKey, planType, amount }, loaded) {
+  const payment = loaded || await loadYookassaPayment(paymentId);
   const metadata = payment.metadata || {};
   const paymentAmount = Number(payment.amount?.value || 0);
   if (payment.status !== 'succeeded'
     || payment.amount?.currency !== 'RUB'
-    || Math.abs(paymentAmount - Number(amount)) > 0.009
+    || !Number.isSafeInteger(amount) || amount <= 0 || paymentAmount !== amount
     || String(metadata.userId) !== String(userId)
     || String(metadata.telegramId) !== String(telegramId)
     || String(metadata.planKey) !== String(planKey)
@@ -5811,9 +5822,10 @@ async function verifyYookassaPayment({ paymentId, userId, telegramId, planKey, p
 }
 
 app.post('/api/fernieplus/create-payment', async (req, res) => {
-  const { userId, planKey, planType = 'fp', planLabel, amount, telegramId, username, source } = req.body;
-  if (!userId || !planKey || !amount || !telegramId) {
-    return res.json({ success: false, error: 'Нет обязательных полей' });
+  const { userId, planKey, planType = 'fp', planLabel, amount, username, source } = req.body || {};
+  if (!userId || !planKey || !amount) {
+    const error = !userId ? 'Откройте оплату из аккаунта FernieID' : !planKey ? 'Выберите срок подписки' : 'Не указана сумма оплаты';
+    return res.status(400).json({ success: false, error });
   }
   if (!['fp', 'pro'].includes(planType)) {
     return res.json({ success: false, error: 'Неизвестный тип подписки' });
@@ -5822,7 +5834,12 @@ app.post('/api/fernieplus/create-payment', async (req, res) => {
   if (!Number.isInteger(Number(amount)) || Number(amount) !== expectedAmount) {
     return res.json({ success: false, error: 'Сумма не соответствует выбранному тарифу' });
   }
-  const resolvedTelegramId = await resolveTelegramId(userId);
+  let resolvedTelegramId;
+  try {
+    resolvedTelegramId = await resolveTelegramId(userId);
+  } catch {
+    return res.status(503).json({ success: false, error: 'Не удалось проверить привязку Telegram' });
+  }
   if (!resolvedTelegramId) {
     return res.json({ success: false, error: 'Telegram не привязан' });
   }
@@ -5841,6 +5858,9 @@ app.post('/api/fernieplus/create-payment', async (req, res) => {
     return res.status(503).json({ success: false, error: 'YooKassa не настроена для приёма реальных платежей' });
   }
 
+  const token = randomBytes(24).toString('hex');
+  const redirect = new URL(returnUrl);
+  redirect.searchParams.set('order', token);
   try {
     const apiRes = await fetch('https://api.yookassa.ru/v3/payments', {
       method: 'POST',
@@ -5854,7 +5874,7 @@ app.post('/api/fernieplus/create-payment', async (req, res) => {
         capture: true,
         confirmation: {
           type: 'redirect',
-          return_url: returnUrl
+          return_url: redirect.href
         },
         description: `Fernie+ ${planLabel || 'Подписка'} ${paymentAmount} ₽`,
         metadata: {
@@ -5874,18 +5894,79 @@ app.post('/api/fernieplus/create-payment', async (req, res) => {
     }
 
     const paymentId = paymentData.id;
+    const confirmationUrl = paymentData.confirmation?.confirmation_url || paymentData.confirmation_url;
+    if (!paymentId || !confirmationUrl) throw new Error('ЮKassa не вернула ссылку для оплаты');
+    const saved = await exchangeBotRequest('/api/fernieplus/checkout-return', 'POST', {
+      token, payment_id: paymentId, telegram_id: paymentTelegramId, plan_type: planType
+    });
+    if (!saved.data?.success) throw new Error(saved.status === 400 && saved.data?.error || 'Не удалось сохранить заказ. Оплата не начата.');
     return res.json({
       success: true,
       paymentId,
       id: paymentId,
       amount: paymentAmount,
-      confirmationUrl: paymentData.confirmation?.confirmation_url || paymentData.confirmation_url || 'https://yookassa.ru',
-      confirmation_url: paymentData.confirmation?.confirmation_url || paymentData.confirmation_url || 'https://yookassa.ru',
+      confirmationUrl,
+      confirmation_url: confirmationUrl,
       status: paymentData.status || 'pending',
       demoMode: false
     });
   } catch (e) {
     return res.json({ success: false, error: e.message || 'Ошибка сервера' });
+  }
+});
+
+// Both the browser and the webhook may finish the same order. The bot
+// records the provider payment ID in the same transaction as the subscription.
+async function settleCheckout(paymentId) {
+  const payment = await loadYookassaPayment(paymentId);
+  const { userId, telegramId, planKey, planType } = payment.metadata || {};
+  const amount = FERNIEPLUS_RUB_PRICES[planType]?.[planKey];
+  if (!['fp', 'pro'].includes(planType) || !Number.isSafeInteger(amount)
+      || !/^[\w-]{1,100}$/.test(userId || '') || !/^\d+$/.test(telegramId || '')) {
+    return { success: false, status: 'unknown' };
+  }
+  const order = { planType, durationKey: planKey, paymentId };
+  if (payment.status !== 'succeeded') {
+    return { ...order, success: true, status: payment.status === 'canceled' ? 'canceled' : 'pending' };
+  }
+  try {
+    const linked = await resolveTelegramId(userId);
+    if (!linked) throw new Error('Telegram не привязан');
+    await verifyYookassaPayment({ paymentId, userId, telegramId: linked, planKey, planType, amount }, payment);
+    const path = planType === 'pro' ? '/api/fernieplus/pro/activate' : '/api/fernieplus/activate';
+    const result = await exchangeBotRequest(path, 'POST', {
+      telegram_id: String(linked), plan_key: planKey, method: 'yookassa', amount, payment_id: paymentId
+    });
+    if (result.data?.success) return { ...order, success: true, status: 'activated', end_time: result.data.end_time };
+  } catch (error) {
+    console.warn('Subscription activation pending:', paymentId, error.message);
+  }
+  return { ...order, success: false, status: 'paid' };
+}
+
+app.post('/api/fernieplus/checkout-status', async (req, res) => {
+  try {
+    const { token, paymentId } = req.body || {};
+    let id = paymentId;
+    if (token) {
+      if (!/^[a-f0-9]{48}$/.test(token)) return res.status(400).json({ success: false });
+      const result = await exchangeBotRequest('/api/fernieplus/checkout-return', 'POST', { token });
+      id = result.data?.payment_id;
+    }
+    if (!id) return res.status(404).json({ success: false });
+    return res.json(await settleCheckout(id));
+  } catch {
+    return res.status(503).json({ success: false, status: 'unknown' });
+  }
+});
+
+app.post('/api/fernieplus/yookassa-webhook', async (req, res) => {
+  if (req.body?.event !== 'payment.succeeded') return res.sendStatus(200);
+  try {
+    const result = await settleCheckout(req.body.object?.id);
+    return res.sendStatus(result.status === 'activated' || result.status === 'unknown' ? 200 : 503);
+  } catch {
+    return res.sendStatus(503);
   }
 });
 
@@ -8556,5 +8637,9 @@ app.get('/api/social/chats/:conversationId/presence', async (req, res) => {
   }
 });
 
-const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`Server running on port ${port}`));
+export default app;
+
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => console.log(`Server running on port ${port}`));
+}
