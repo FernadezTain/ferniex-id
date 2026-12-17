@@ -270,17 +270,55 @@ function changed(){
 for(const button of $('plans').children) button.onclick = () => { plan = button.dataset.plan; changed(); };
 $('duration').onchange = e => { duration = e.target.value; changed(); };
 
-async function post(path,body){
+async function request(path,body){
   const controller = new AbortController();
   const timeout = setTimeout(()=>controller.abort(),20000);
   try{
     const response = await fetch('/api/fernieplus/'+path,{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+      ...(body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {}),
       signal:controller.signal,cache:'no-store'
     });
+    if(path==='checkout-status' && response.status===404 && response.headers.get('content-type')?.includes('text/html')){
+      return {legacy:true};
+    }
     return await response.json();
   }finally{ clearTimeout(timeout); }
 }
+async function createCardOrder(order){
+  const first = await request('create-payment',order);
+  // Only retry an explicit validation rejection, never a timeout or unknown result.
+  if(first.success !== false || first.error !== 'Нет обязательных полей' || first.paymentId || first.id) return first;
+  const account = await request(encodeURIComponent(order.userId));
+  if(!account.success || !account.telegram_id){
+    return {success:false,error:'Не удалось проверить привязку Telegram. Откройте FernieID и проверьте аккаунт.'};
+  }
+  const retry = await request('create-payment',{...order,telegramId:String(account.telegram_id)});
+  if(retry.error==='Нет обязательных полей') retry.error='Сервер не принял данные заказа. Обновите сервер FernieID.';
+  return {...retry,telegramId:String(account.telegram_id)};
+}
+
+async function checkCardOrder(order){
+  const data = await request('checkout-status',{token:order.token,paymentId:order.paymentId});
+  if(!data.legacy) return data;
+  // Older servers validate and activate an order in two separate requests.
+  const {paymentId, durationKey, planType, userId:owner} = order;
+  if(!paymentId || !owner || !['fp','pro'].includes(planType) || !periods[durationKey]?.yookassa){
+    return {status:'upgrade'};
+  }
+  const state = await request('payment-status/'+encodeURIComponent(paymentId));
+  if(!state.success) return {status:'unknown'};
+  if(state.status==='canceled') return {success:true,status:'canceled'};
+  if(!['succeeded','paid'].includes(state.status)) return {success:true,status:'pending'};
+  const receipt = {paymentId,planType,durationKey,status:'paid'};
+  try{
+    const path = planType==='pro' ? 'pro/activate' : 'activate';
+    const activation = await request(path,{userId:owner,telegram_id:order.telegramId,plan_key:durationKey,
+      method:'yookassa',amount:periods[durationKey].yookassa,payment_id:paymentId});
+    if(activation.success) return {...receipt,success:true,status:'activated',end_time:activation.end_time};
+  }catch{}
+  return receipt;
+}
+
 const cardKey = 'fernie_pending_payment', starsKey = 'fernie_pending_stars';
 function storeOrder(order,remove=false){
   const key = order.method==='stars' ? starsKey : cardKey;
@@ -329,8 +367,8 @@ async function check(){
   const stars = pending.method==='stars';
   try{
     const data = stars
-      ? await post('pro/check-payment',{pay_id:pending.paymentId,telegram_id:pending.telegramId})
-      : await post('checkout-status',{token:pending.token,paymentId:pending.paymentId});
+      ? await request('pro/check-payment',{pay_id:pending.paymentId,telegram_id:pending.telegramId})
+      : await checkCardOrder(pending);
     if(data.paymentId) pending.paymentId = data.paymentId;
     if(!stars && data.paymentId && ['pending','paid'].includes(data.status)){
       pending.createdAt ||= Date.now();
@@ -343,6 +381,9 @@ async function check(){
       finish(true,names[tier]+' · '+periods[key].label+'.'+until);
     }else if(data.success && (stars ? data.expired : data.status==='canceled')){
       finish(false,stars ? 'Срок действия счёта Telegram истёк.' : 'ЮKassa отменила платёж.');
+    }else if(data.status==='upgrade'){
+      result('Нужна новая версия сервера','Для проверки этого платежа обновите server.js в FernieID. Повторно платить не нужно.');
+      retries = 60;
     }else if(data.status==='paid'){
       paid = true;
       $('reset').hidden = true;
@@ -370,13 +411,13 @@ async function pay(){
   const base = {userId,username,plan_key:duration,method,amount};
   try{
     if(method==='yookassa'){
-      const data = await post('create-payment',{userId,username,planKey:duration,planType:plan,
+      const data = await createCardOrder({userId,username,planKey:duration,planType:plan,
         amount,planLabel:names[plan],source:'oplatapodpiski'});
       if(!data.success || !data.paymentId || !data.confirmationUrl){
         $('note').textContent = data.error || 'Не удалось создать счёт.';
         return;
       }
-      const order = {paymentId:data.paymentId,planType:plan,durationKey:duration,method,userId,createdAt:Date.now()};
+      const order = {paymentId:data.paymentId,telegramId:data.telegramId,planType:plan,durationKey:duration,method,userId,createdAt:Date.now()};
       storeOrder(order);
       busy = false;
       waitForOrder(order);
@@ -384,7 +425,7 @@ async function pay(){
       if(tg?.initData && tg.openLink) tg.openLink(data.confirmationUrl);
       else location.assign(data.confirmationUrl);
     }else if(method==='stars'){
-      const data = await post('pro/create-stars-invoice',base);
+      const data = await request('pro/create-stars-invoice',base);
       if(!data.success || !data.payment_id || !data.telegram_id){
         $('note').textContent = data.error || 'Не удалось отправить счёт в Telegram.';
         return;
@@ -396,7 +437,7 @@ async function pay(){
       waitForOrder(order);
     }else{
       purchaseId ||= crypto.randomUUID();
-      const data = await post('activate',{...base,request_id:purchaseId});
+      const data = await request('activate',{...base,request_id:purchaseId});
       if(data.success) finish(true,names[plan]+' · '+periods[duration].label);
       else $('note').textContent = data.error || 'Не удалось подтвердить покупку.';
     }
