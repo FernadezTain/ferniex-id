@@ -2380,6 +2380,33 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 @keyframes secRing{0%{transform:scale(1);opacity:.5;}100%{transform:scale(1.6);opacity:0;}}
 @media(prefers-reduced-motion:reduce){.sec-card,.sec-status-ico::after{animation:none;}}
 /* Liquid Glass */
+#mobileTabbar[data-glass="tabs"]{touch-action:none!important;user-select:none;-webkit-user-select:none}
+#desktopNav{display:contents}
+#desktopNav[data-glass]{
+  display:flex;flex-direction:column;gap:12px;padding:7px;border-radius:22px;
+  --glass-tint:color-mix(in srgb,var(--card) 48%,transparent);
+}
+#desktopNav[data-glass] :is(.nav-block,.profile-card){
+  color:var(--ink);border-color:transparent;box-shadow:none;transition:none;
+  transform:none!important;will-change:auto;border-radius:14px;
+}
+#desktopNav[data-glass] .nav-block.active .nav-badge{background:var(--field);color:var(--muted)}
+#desktopNav[data-glass] .nav-group-label{margin-top:4px}
+#desktopNav[data-glass] .profile-name{color:inherit}
+[data-glass="switch"]{--glass-accent:var(--accent);touch-action:none!important}
+[data-glass="tabs"] > .social-profile-section-slider{display:none}
+[data-glass="tabs"] > :is(.social-profile-section-tab,.plan-pay-chip,.plan-duration-pill){color:var(--ink);transition:none}
+:is(.plan-pay-row,.plan-duration-grid)[data-glass]{border-radius:16px;padding:4px}
+@media(min-width:901px){
+  :is(.panel,.overview-account-grid,.stat-box,.subscription-status-card)[data-glass=""]{
+    background:transparent;border-color:transparent;
+    --glass-tint:color-mix(in srgb,var(--card) 70%,transparent);
+    --glass-blur:4;
+  }
+  :is(.btn-outline,.appearance-launch,.subscription-action-card,.overview-subscription,.game-stats-open-games)[data-glass="button"]{
+    background:transparent;--glass-tint:color-mix(in srgb,var(--field) 60%,transparent);
+  }
+}
 [data-glass="tabs"] {
   --glass-accent: var(--accent);
   --glass-tint: color-mix(in srgb,var(--card) 55%,transparent);
@@ -2392,10 +2419,10 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 }
 [data-glass="tabs"] > :is(.tabs-slider,.mtab-slider,.subscription-bg-slider){display:none}
 [data-glass="tabs"] > button:is(.tab-btn,.mtab,.subscription-bg-tab,.udg-my-tab){color:var(--ink);transition:none}
-#glassControl:not([data-glass]){display:flex}
-#appearanceGlassSwitch.appearance-switch{appearance:none;margin:0}
-#appearanceGlassSwitch.appearance-switch:checked{background:var(--accent)}
-#appearanceGlassSwitch.appearance-switch:checked::after{transform:translateX(20px)}
+:is(#glassControl,#snowControl):not([data-glass]){display:flex}
+.appearance-switch[type="checkbox"]{appearance:none;margin:0}
+.appearance-switch[type="checkbox"]:checked{background:var(--accent)}
+.appearance-switch[type="checkbox"]:checked::after{transform:translateX(20px)}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -2503,7 +2530,8 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
       <div class="brand"><span class="brand-dot"></span>FernieID</div>
       <button type="button" class="mobile-menu-close-btn" id="mobileMenuCloseBtn" aria-label="Закрыть меню"><i class="cico cico-cross"></i></button>
 
-      <div class="profile-card" id="profileCardBtn">
+      <div id="desktopNav">
+      <div class="profile-card" id="profileCardBtn" data-glass-item>
         <div class="profile-avatar" id="profileAvatar">F</div>
         <div class="profile-meta">
           <div class="profile-name" id="profileName">—</div>
@@ -2513,29 +2541,30 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 
       <div class="nav-group">
         <div class="nav-group-label">Меню</div>
-        <div class="nav-block recap-nav-block" data-section="recap"><span class="nav-ico"><i class="cico cico-crown"></i></span>Итоги 2026<span class="nav-badge">NEW</span></div>
-        <div class="nav-block active" data-section="overview"><span class="nav-ico"><i class="cico cico-home"></i></span>Главная</div>
-        <div class="nav-block" data-section="subscription"><span class="nav-ico"><i class="cico cico-spark"></i></span>Подписка<span class="nav-badge" id="subBadge">Fernie+</span></div>
-        <div class="nav-block" data-section="gamestats"><span class="nav-ico"><i class="cico cico-bars"></i></span>Игровая статистика</div>
-        <div class="nav-block" data-section="social"><span class="nav-ico"><i class="cico cico-people"></i></span>Социализация</div>
-        <div class="nav-block" data-section="udg"><span class="nav-ico"><i class="cico cico-fun"></i></span>Развлечения и финансы</div>
-        <div class="nav-block" data-section="security"><span class="nav-ico"><i class="cico cico-shield"></i></span>Безопасность</div>
-        <div class="nav-block" data-section="tickets"><span class="nav-ico"><i class="cico cico-mail"></i></span>Обращения</div>
-        <div class="nav-block sub" data-section="mytickets"><span class="nav-ico"><i class="cico cico-list"></i></span>Мои обращения</div>
-        <div class="nav-block" data-section="adminapply"><span class="nav-ico"><i class="cico cico-doc"></i></span>Заявки на Администратора</div>
+        <div data-glass-item class="nav-block recap-nav-block" data-section="recap"><span class="nav-ico"><i class="cico cico-crown"></i></span>Итоги 2026<span class="nav-badge">NEW</span></div>
+        <div data-glass-item class="nav-block active" data-section="overview"><span class="nav-ico"><i class="cico cico-home"></i></span>Главная</div>
+        <div data-glass-item class="nav-block" data-section="subscription"><span class="nav-ico"><i class="cico cico-spark"></i></span>Подписка<span class="nav-badge" id="subBadge">Fernie+</span></div>
+        <div data-glass-item class="nav-block" data-section="gamestats"><span class="nav-ico"><i class="cico cico-bars"></i></span>Игровая статистика</div>
+        <div data-glass-item class="nav-block" data-section="social"><span class="nav-ico"><i class="cico cico-people"></i></span>Социализация</div>
+        <div data-glass-item class="nav-block" data-section="udg"><span class="nav-ico"><i class="cico cico-fun"></i></span>Развлечения и финансы</div>
+        <div data-glass-item class="nav-block" data-section="security"><span class="nav-ico"><i class="cico cico-shield"></i></span>Безопасность</div>
+        <div data-glass-item class="nav-block" data-section="tickets"><span class="nav-ico"><i class="cico cico-mail"></i></span>Обращения</div>
+        <div data-glass-item class="nav-block sub" data-section="mytickets"><span class="nav-ico"><i class="cico cico-list"></i></span>Мои обращения</div>
+        <div data-glass-item class="nav-block" data-section="adminapply"><span class="nav-ico"><i class="cico cico-doc"></i></span>Заявки на Администратора</div>
       </div>
 
       <div class="nav-group">
         <div class="nav-group-label">Для разработчиков</div>
-        <div class="nav-block" data-section="apikeys"><span class="nav-ico"><i class="cico cico-key"></i></span>API-ключи</div>
-        <div class="nav-block" data-section="apikeysdev"><span class="nav-ico"><i class="cico cico-key"></i></span>Руководство API-ключей</div>
+        <div data-glass-item class="nav-block" data-section="apikeys"><span class="nav-ico"><i class="cico cico-key"></i></span>API-ключи</div>
+        <div data-glass-item class="nav-block" data-section="apikeysdev"><span class="nav-ico"><i class="cico cico-key"></i></span>Руководство API-ключей</div>
       </div>
 
       <div class="nav-group" id="adminNavGroup" style="display:none;">
         <div class="nav-group-label">Для администрации</div>
-        <div class="nav-block" data-section="admin" id="adminNavBlock"><span class="nav-ico"><i class="cico cico-crown"></i></span>Админ-панель</div>
-        <div class="nav-block" data-section="admintickets"><span class="nav-ico"><i class="cico cico-mail"></i></span>Обращения<span class="nav-badge" id="adminTicketsBadge">0</span></div>
-        <div class="nav-block" data-section="adminapplies"><span class="nav-ico"><i class="cico cico-doc"></i></span>Заявки на Администратора</div>
+        <div data-glass-item class="nav-block" data-section="admin" id="adminNavBlock"><span class="nav-ico"><i class="cico cico-crown"></i></span>Админ-панель</div>
+        <div data-glass-item class="nav-block" data-section="admintickets"><span class="nav-ico"><i class="cico cico-mail"></i></span>Обращения<span class="nav-badge" id="adminTicketsBadge">0</span></div>
+        <div data-glass-item class="nav-block" data-section="adminapplies"><span class="nav-ico"><i class="cico cico-doc"></i></span>Заявки на Администратора</div>
+      </div>
       </div>
     </aside>
 
@@ -3142,6 +3171,7 @@ document.addEventListener('touchmove', e => { if(e.touches && e.touches.length >
 let __lastTouchEndTs = 0;
 document.addEventListener('touchend', e => {
   const now = Date.now();
+  if(e.target.closest?.('#mobileTabbar, [data-glass]')) return;
   if(now - __lastTouchEndTs <= 300) e.preventDefault();
   __lastTouchEndTs = now;
 }, { passive:false });
@@ -4439,6 +4469,7 @@ function switchSection(name){
   const target = $('section-'+name);
   if(target) target.classList.add('active');
   if(name === 'apikeys') requestAnimationFrame(animateApiKeysSection);
+  $('profileCardBtn').classList.toggle('active', name === 'profile');
   activeNavSection = name;
   updateNavCascade(name);
   loadSectionData(name);
@@ -4894,6 +4925,7 @@ setInterval(() => {
 
 /* ---------- цепочка: боковые блоки сдвигаются "стрелкой" к активному/наведённому пункту ---------- */
 function updateNavCascade(focusSection){
+  if($('desktopNav').hasAttribute('data-glass')) return;
   if(window.matchMedia('(max-width:900px)').matches){
     document.querySelectorAll('.sidebar .nav-block').forEach(b => b.style.transform = '');
     return;
@@ -4957,8 +4989,16 @@ function setActiveMobileTab(tab){
   document.querySelectorAll('.mtab').forEach(button => button.classList.toggle('active', button.dataset.mtab === tab));
   requestAnimationFrame(positionMobileTabSlider);
 }
-$('mtabHome').addEventListener('click', () => switchSection('overview'));
-$('mtabProfile').addEventListener('click', () => switchSection('profile'));
+function selectMobileSection(name){
+  if(activeNavSection === name && $('mobileTabbar').hasAttribute('data-glass')){
+    closeMobileMenu();
+    syncMobileTabbar(name);
+    return;
+  }
+  switchSection(name);
+}
+$('mtabHome').addEventListener('click', () => selectMobileSection('overview'));
+$('mtabProfile').addEventListener('click', () => selectMobileSection('profile'));
 $('mobileContentBack').addEventListener('click', () => {
   openMobileMenu();
   setActiveMobileTab('menu');
@@ -5167,26 +5207,55 @@ let glassEnabled = false;
 let glassLoading = false;
 let glassError = false;
 
+const glassDesktop = matchMedia('(min-width:901px)');
+const glassTargets = [
+  ['#glassControl, #snowControl', 'switch'],
+  ['#mobileTabbar, .tabs, .subscription-bg-tabs, .udg-my-tabs, .social-profile-sections, .api-tester-tabs, .api-tester-auth-tabs, .plan-pay-row, .plan-duration-grid', 'tabs'],
+  ['#pfAppearanceBtn, .appearance-live-button, #appearanceDoneBtn', 'button'],
+  ['#desktopNav', 'tabs', true],
+  ['#dash-page .panel:not(.udg-panel), .overview-account-grid, .stat-box, .subscription-status-card', '', true],
+  ['#dash-page .btn, #genericModal .btn, .subscription-action-card, .overview-subscription, .game-stats-open-games, .plan-cta, .pay-option, .api-tester-mode, .link-cta, .plus-action, .chat-fab, .appearance-close', 'button', true]
+];
+function applyGlassTargets(root){
+  for(const [selector,type,desktop] of glassTargets){
+    const enabled = glassEnabled && window.LiquidGlass && (!desktop || glassDesktop.matches);
+    const set = el => {
+      if(el.closest('.lg-space,.lg-bent,lg-layer')) return;
+      if(enabled){
+        if(el.dataset.glass !== type) el.dataset.glass = type;
+      }else if(el.hasAttribute('data-glass')) el.removeAttribute('data-glass');
+    };
+    if(root.matches?.(selector)) set(root);
+    root.querySelectorAll(selector).forEach(set);
+  }
+}
+const glassUpdates = new MutationObserver(records => {
+  for(const record of records){
+    for(const node of record.addedNodes){
+      if(node.nodeType === 1 && node.isConnected && !node.closest('lg-layer,.lg-space,.lg-bent,svg') && node.closest('#dash-page,#genericModal'))
+        applyGlassTargets(node);
+    }
+  }
+});
+glassDesktop.addEventListener('change', () => {
+  if(glassEnabled) syncLiquidGlass();
+});
 function syncLiquidGlass(){
   const toggle = $('appearanceGlassSwitch');
   if(toggle){
     toggle.checked = glassEnabled;
-    toggle.classList.toggle('appearance-switch', !(glassEnabled && window.LiquidGlass));
+    for(const input of [toggle, $('appearanceSnowSwitch')]){
+      input.classList.toggle('appearance-switch', !(glassEnabled && window.LiquidGlass));
+    }
     $('glassNote').textContent = glassError ? 'Не удалось загрузить эффект. Попробуйте ещё раз.'
       : glassLoading && glassEnabled ? 'Загрузка эффекта…'
-      : 'Стеклянные вкладки, нижняя панель и кнопки профиля';
+      : 'Стеклянные меню, вкладки, кнопки и переключатели';
   }
-  const active = glassEnabled && !!window.LiquidGlass;
-  for(const [selector,type] of [
-    ['#glassControl', 'switch'],
-    ['#mobileTabbar, .tabs, .subscription-bg-tabs, .udg-my-tabs', 'tabs'],
-    ['#profileCardBtn, #pfAppearanceBtn, .appearance-live-button, #appearanceDoneBtn', 'button']
-  ]){
-    document.querySelectorAll(selector).forEach(el => {
-      if(active && el.dataset.glass !== type) el.dataset.glass = type;
-      if(!active) el.removeAttribute('data-glass');
-    });
-  }
+  glassUpdates.disconnect();
+  applyGlassTargets(document);
+  if(glassEnabled && window.LiquidGlass)
+    glassUpdates.observe(document.body, {subtree:true, childList:true});
+  else updateNavCascade(activeNavSection);
 }
 
 function setLiquidGlass(enabled){
@@ -5223,7 +5292,7 @@ function openAppearanceSettings(){
     <p class="appearance-intro">Настройте внешний вид FernieID: выберите готовую тему и подберите акцентный цвет для кнопок и важных элементов.</p>
     <section class="appearance-section">
       <div class="appearance-switch-row">
-        <div class="appearance-switch-copy"><strong>Liquid Glass</strong><span id="glassNote" role="status">Стеклянные вкладки, нижняя панель и кнопки профиля</span></div>
+        <div class="appearance-switch-copy"><strong>Liquid Glass</strong><span id="glassNote" role="status">Стеклянные меню, вкладки, кнопки и переключатели</span></div>
         <label id="glassControl"><input type="checkbox" class="appearance-switch" id="appearanceGlassSwitch" role="switch" aria-label="Liquid Glass"></label>
       </div>
     </section>
@@ -5256,7 +5325,7 @@ function openAppearanceSettings(){
       <div class="appearance-section-head"><div><div class="appearance-section-title">Зимнее настроение</div><div class="appearance-section-note">Падающий снег и сугробы на карточках</div></div></div>
       <div class="appearance-switch-row">
         <div class="appearance-switch-copy"><strong>Снег и сугробы</strong><span>Украшает интерфейс снежинками. По умолчанию выключено</span></div>
-        <button type="button" class="appearance-switch" id="appearanceSnowSwitch" role="switch" aria-checked="false" aria-label="Снег и сугробы"></button>
+        <label id="snowControl"><input type="checkbox" class="appearance-switch" id="appearanceSnowSwitch" role="switch" aria-label="Снег и сугробы"></label>
       </div>
     </section>
     <div class="appearance-live-preview"><div class="appearance-live-copy"><strong>Так будет выглядеть акцент</strong><span>Изменения уже применены к интерфейсу</span></div><button type="button" class="appearance-live-button">Пример кнопки</button></div>
@@ -5271,12 +5340,8 @@ function openAppearanceSettings(){
   syncLiquidGlass();
   $('appearanceGlassSwitch').addEventListener('change', event => setLiquidGlass(event.target.checked));
   const snowSw = $('appearanceSnowSwitch');
-  snowSw.setAttribute('aria-checked', isSnowEnabled() ? 'true' : 'false');
-  snowSw.addEventListener('click', () => {
-    const next = !isSnowEnabled();
-    setSnowEnabled(next);
-    snowSw.setAttribute('aria-checked', next ? 'true' : 'false');
-  });
+  snowSw.checked = isSnowEnabled();
+  snowSw.addEventListener('change', () => setSnowEnabled(snowSw.checked));
 }
 $('pfAppearanceBtn').addEventListener('click', openAppearanceSettings);
 
@@ -7223,6 +7288,7 @@ async function openProfileBackgrounds(tab = 'feed'){
   $('subscriptionHomeView').hidden = true;
   $('subscriptionBackgroundView').hidden = false;
   document.querySelectorAll('.nav-block[data-section]').forEach(nav => nav.classList.toggle('active', nav.dataset.section === 'subscription'));
+  $('profileCardBtn').classList.remove('active');
   activeNavSection = 'subscription';
   updateNavCascade('subscription');
   closeMobileMenu();
