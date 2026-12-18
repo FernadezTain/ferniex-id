@@ -2397,15 +2397,21 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 [data-glass="tabs"] > .social-profile-section-slider{display:none}
 [data-glass="tabs"] > :is(.social-profile-section-tab,.plan-pay-chip,.plan-duration-pill){color:var(--ink);transition:none}
 :is(.plan-pay-row,.plan-duration-grid)[data-glass]{border-radius:16px;padding:4px}
-@media(min-width:901px){
-  :is(.panel,.overview-account-grid,.stat-box,.subscription-status-card)[data-glass=""]{
-    background:transparent;border-color:transparent;
-    --glass-tint:color-mix(in srgb,var(--card) 70%,transparent);
-    --glass-blur:4;
+:is(.panel,.overview-account-grid,.stat-box,.subscription-status-card,.pf-list,.appearance-switch-row,.overview-account-item,.udg-balance-card)[data-glass=""]{
+  background:transparent;border-color:transparent;
+  --glass-tint:color-mix(in srgb,var(--card) 60%,transparent);
+  --glass-blur:4;
+}
+:is(.btn-outline,.appearance-launch,.subscription-action-card,.overview-subscription,.game-stats-open-games,.mobile-content-back,.mobile-menu-close-btn)[data-glass="button"]{
+  background:transparent;--glass-tint:color-mix(in srgb,var(--field) 58%,transparent);
+}
+@media(max-width:900px){
+  .nav-block[data-glass]:not(.active):not(.recap-nav-block){
+    background:transparent;border-color:transparent;--glass-tint:color-mix(in srgb,var(--card) 48%,transparent);
   }
-  :is(.btn-outline,.appearance-launch,.subscription-action-card,.overview-subscription,.game-stats-open-games)[data-glass="button"]{
-    background:transparent;--glass-tint:color-mix(in srgb,var(--field) 60%,transparent);
-  }
+  .nav-block[data-glass]{border-radius:16px}
+  .mobile-tabbar[data-glass]{--glass-tint:color-mix(in srgb,var(--card) 40%,transparent)}
+  .panel[data-glass=""]{--glass-shine:.48;--glass-rim:1.4;--glass-bezel:17}
 }
 [data-glass="tabs"] {
   --glass-accent: var(--accent);
@@ -4989,7 +4995,36 @@ function setActiveMobileTab(tab){
   document.querySelectorAll('.mtab').forEach(button => button.classList.toggle('active', button.dataset.mtab === tab));
   requestAnimationFrame(positionMobileTabSlider);
 }
+// Commit taps on touchend because a preceding drag can suppress the
+// browser click. The library still handles drags, mouse and keyboard.
+const mobileBar = $('mobileTabbar');
+let mobileTap = null;
+mobileBar.addEventListener('touchstart', e => {
+  mobileTap = null;
+  if(!mobileBar.hasAttribute('data-glass') || e.touches.length !== 1) return;
+  const {clientX:x, clientY:y} = e.touches[0];
+  const button = [...mobileBar.querySelectorAll(':scope > .mtab')].find(item => {
+    const rect = item.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right;
+  });
+  if(button) mobileTap = {x, y, button};
+}, {passive:true});
+function isMobileTap(point){
+  return mobileTap && point && Math.hypot(point.clientX-mobileTap.x, point.clientY-mobileTap.y) <= 12;
+}
+mobileBar.addEventListener('touchmove', e => {
+  if(!isMobileTap(e.touches[0])) mobileTap = null;
+}, {passive:true});
+mobileBar.addEventListener('touchcancel', () => { mobileTap = null; });
+mobileBar.addEventListener('touchend', e => {
+  const button = isMobileTap(e.changedTouches[0]) && mobileTap.button;
+  mobileTap = null;
+  if(!button || !mobileBar.hasAttribute('data-glass')) return;
+  if(e.cancelable) e.preventDefault();
+  button.click();
+}, {passive:false});
 function selectMobileSection(name){
+  mobileTap = null;
   if(activeNavSection === name && $('mobileTabbar').hasAttribute('data-glass')){
     closeMobileMenu();
     syncMobileTabbar(name);
@@ -5005,6 +5040,7 @@ $('mobileContentBack').addEventListener('click', () => {
 });
 window.addEventListener('resize', () => requestAnimationFrame(positionMobileTabSlider));
 $('mtabMenu').addEventListener('click', () => {
+  mobileTap = null;
   setActiveMobileTab('menu');
   openMobileMenu();
 });
@@ -5212,13 +5248,14 @@ const glassTargets = [
   ['#glassControl, #snowControl', 'switch'],
   ['#mobileTabbar, .tabs, .subscription-bg-tabs, .udg-my-tabs, .social-profile-sections, .api-tester-tabs, .api-tester-auth-tabs, .plan-pay-row, .plan-duration-grid', 'tabs'],
   ['#pfAppearanceBtn, .appearance-live-button, #appearanceDoneBtn', 'button'],
-  ['#desktopNav', 'tabs', true],
-  ['#dash-page .panel:not(.udg-panel), .overview-account-grid, .stat-box, .subscription-status-card', '', true],
-  ['#dash-page .btn, #genericModal .btn, .subscription-action-card, .overview-subscription, .game-stats-open-games, .plan-cta, .pay-option, .api-tester-mode, .link-cta, .plus-action, .chat-fab, .appearance-close', 'button', true]
+  ['#desktopNav', 'tabs', 'desktop'],
+  ['#desktopNav .nav-block, .mobile-content-back, .mobile-menu-close-btn', 'button', 'mobile'],
+  ['#dash-page .panel:not(.udg-panel), .overview-account-grid, .stat-box, .subscription-status-card, .pf-list, .appearance-switch-row, .overview-account-item, .udg-balance-card', ''],
+  ['#dash-page .btn, #genericModal .btn, .subscription-action-card, .overview-subscription, .game-stats-open-games, .plan-cta, .pay-option, .api-tester-mode, .link-cta, .plus-action, .chat-fab, .appearance-close, .profile-banner-edit, .profile-avatar-edit, .subscription-bg-add, .udg-market-clear', 'button']
 ];
 function applyGlassTargets(root){
-  for(const [selector,type,desktop] of glassTargets){
-    const enabled = glassEnabled && window.LiquidGlass && (!desktop || glassDesktop.matches);
+  for(const [selector,type,screen] of glassTargets){
+    const enabled = glassEnabled && window.LiquidGlass && (!screen || screen === (glassDesktop.matches ? 'desktop' : 'mobile'));
     const set = el => {
       if(el.closest('.lg-space,.lg-bent,lg-layer')) return;
       if(enabled){
@@ -7504,7 +7541,7 @@ function renderSubscriptionCards(fpActive, proActive){
   });
   body.querySelector('[data-subscription-checkout]')?.addEventListener('click', event => {
     const plan = event.currentTarget.dataset.subscriptionCheckout || 'fp';
-    const checkoutUrl = new URL('https://www.ferniex.ru/oplatapodpiski.html');
+    const checkoutUrl = new URL('/oplatapodpiski.html', window.location.origin);
     checkoutUrl.searchParams.set('userId', currentUser.id);
     checkoutUrl.searchParams.set('username', currentUser.username);
     checkoutUrl.searchParams.set('plan', plan);
