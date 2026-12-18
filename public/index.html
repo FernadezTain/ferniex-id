@@ -2379,6 +2379,23 @@ html[data-theme="winterdark"] .winter-decor{--wd-m1:#263f66;--wd-m2:#1c3457;--wd
 #section-security .pill{border-radius:999px;}
 @keyframes secRing{0%{transform:scale(1);opacity:.5;}100%{transform:scale(1.6);opacity:0;}}
 @media(prefers-reduced-motion:reduce){.sec-card,.sec-status-ico::after{animation:none;}}
+/* Liquid Glass */
+[data-glass="tabs"] {
+  --glass-accent: var(--accent);
+  --glass-tint: color-mix(in srgb,var(--card) 55%,transparent);
+  --glass-blur: 3;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass="tabs"] > :is(.tabs-slider,.mtab-slider,.subscription-bg-slider){display:none}
+[data-glass="tabs"] > button:is(.tab-btn,.mtab,.subscription-bg-tab,.udg-my-tab){color:var(--ink);transition:none}
+#glassControl:not([data-glass]){display:flex}
+#appearanceGlassSwitch.appearance-switch{appearance:none;margin:0}
+#appearanceGlassSwitch.appearance-switch:checked{background:var(--accent)}
+#appearanceGlassSwitch.appearance-switch:checked::after{transform:translateX(20px)}
 </style>
 <!-- Yandex Autoplacement 20117678 -->
 <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -5145,6 +5162,58 @@ function setupCustomAccentPicker(){
   });
   $('appearancePickerReset').addEventListener('click',() => setAccentColor(''));
 }
+const glassKey = 'fid_liquid_glass';
+let glassEnabled = false;
+let glassLoading = false;
+let glassError = false;
+
+function syncLiquidGlass(){
+  const toggle = $('appearanceGlassSwitch');
+  if(toggle){
+    toggle.checked = glassEnabled;
+    toggle.classList.toggle('appearance-switch', !(glassEnabled && window.LiquidGlass));
+    $('glassNote').textContent = glassError ? 'Не удалось загрузить эффект. Попробуйте ещё раз.'
+      : glassLoading && glassEnabled ? 'Загрузка эффекта…'
+      : 'Стеклянные вкладки, нижняя панель и кнопки профиля';
+  }
+  const active = glassEnabled && !!window.LiquidGlass;
+  for(const [selector,type] of [
+    ['#glassControl', 'switch'],
+    ['#mobileTabbar, .tabs, .subscription-bg-tabs, .udg-my-tabs', 'tabs'],
+    ['#profileCardBtn, #pfAppearanceBtn, .appearance-live-button, #appearanceDoneBtn', 'button']
+  ]){
+    document.querySelectorAll(selector).forEach(el => {
+      if(active && el.dataset.glass !== type) el.dataset.glass = type;
+      if(!active) el.removeAttribute('data-glass');
+    });
+  }
+}
+
+function setLiquidGlass(enabled){
+  glassEnabled = enabled;
+  glassError = false;
+  try { localStorage.setItem(glassKey, enabled ? '1' : '0'); } catch {}
+  if(enabled && !window.LiquidGlass && !glassLoading){
+    glassLoading = true;
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1.4.1/dist/liquid-glass.min.js';
+    script.crossOrigin = 'anonymous';
+    script.integrity = 'sha384-Kq9OVLePpnsvqOXdPzYc4wkGQfKqZ5PJqhQALOrqzSzV4ONh/R6m564uv+eSVbOi';
+    script.onload = script.onerror = () => {
+      glassLoading = false;
+      if(glassEnabled && !window.LiquidGlass){
+        script.remove();
+        glassEnabled = false;
+        glassError = true;
+        try { localStorage.removeItem(glassKey); } catch {}
+      }
+      syncLiquidGlass();
+    };
+    document.head.append(script);
+  }
+  syncLiquidGlass();
+}
+try { if(localStorage.getItem(glassKey) === '1') setLiquidGlass(true); } catch {}
 function openAppearanceSettings(){
   openModal(`
     <div class="appearance-head">
@@ -5152,6 +5221,12 @@ function openAppearanceSettings(){
       <button type="button" class="appearance-close" id="appearanceCloseBtn" aria-label="Закрыть">×</button>
     </div>
     <p class="appearance-intro">Настройте внешний вид FernieID: выберите готовую тему и подберите акцентный цвет для кнопок и важных элементов.</p>
+    <section class="appearance-section">
+      <div class="appearance-switch-row">
+        <div class="appearance-switch-copy"><strong>Liquid Glass</strong><span id="glassNote" role="status">Стеклянные вкладки, нижняя панель и кнопки профиля</span></div>
+        <label id="glassControl"><input type="checkbox" class="appearance-switch" id="appearanceGlassSwitch" role="switch" aria-label="Liquid Glass"></label>
+      </div>
+    </section>
     <section class="appearance-section">
       <div class="appearance-section-head"><div><div class="appearance-section-title">Темы интерфейса</div><div class="appearance-section-note">Выбор применяется сразу</div></div></div>
       <div class="theme-grid appearance-theme-grid" id="appearanceThemeSwatches" role="radiogroup" aria-label="Темы интерфейса"></div>
@@ -5193,6 +5268,8 @@ function openAppearanceSettings(){
   $('appearanceCloseBtn').addEventListener('click', closeModal);
   $('appearanceDoneBtn').addEventListener('click', closeModal);
   setupCustomAccentPicker();
+  syncLiquidGlass();
+  $('appearanceGlassSwitch').addEventListener('change', event => setLiquidGlass(event.target.checked));
   const snowSw = $('appearanceSnowSwitch');
   snowSw.setAttribute('aria-checked', isSnowEnabled() ? 'true' : 'false');
   snowSw.addEventListener('click', () => {
