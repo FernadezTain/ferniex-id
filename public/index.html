@@ -862,8 +862,8 @@ body:hover::-webkit-scrollbar-thumb{
   .udg-market-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
   .udg-market-search-wrap{grid-column:1/-1;}
   .udg-market-select,.udg-market-search{height:42px;}
-  .udg-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
-  .udg-tabs .tab-btn{padding:9px 8px;}
+  .udg-tabs{width:100%;gap:2px;}
+  .udg-tabs .tab-btn{flex:1 1 0;min-width:0;padding:9px 2px;white-space:nowrap;}
   .udg-balance-card{min-height:145px;padding:1.2rem;border-radius:18px;}
   .udg-coin-mark{width:58px;height:58px;font-size:1.5rem;}
 }
@@ -7541,7 +7541,7 @@ function renderSubscriptionCards(fpActive, proActive){
   });
   body.querySelector('[data-subscription-checkout]')?.addEventListener('click', event => {
     const plan = event.currentTarget.dataset.subscriptionCheckout || 'fp';
-    const checkoutUrl = new URL('/oplatapodpiski.html', window.location.origin);
+    const checkoutUrl = new URL('https://www.ferniex.ru/oplatapodpiski.html');
     checkoutUrl.searchParams.set('userId', currentUser.id);
     checkoutUrl.searchParams.set('username', currentUser.username);
     checkoutUrl.searchParams.set('plan', plan);
