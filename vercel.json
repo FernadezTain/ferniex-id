@@ -1,15 +1,14 @@
 {
   "version": 2,
   "builds": [
-    {
-      "src": "server.js",
-      "use": "@vercel/node"
-    },
+    { "src": "server.js", "use": "@vercel/node" },
+    { "src": "qwant-checkout.js", "use": "@vercel/node" },
     { "src": "*.html", "use": "@vercel/static" },
     { "src": "fernieid-sdk.js", "use": "@vercel/static" },
     { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
+    { "src": "/api/qwant-plus", "dest": "qwant-checkout.js" },
     { "src": "/api/(.*)", "dest": "server.js" },
     { "src": "/udggift/(.*)", "dest": "server.js" },
     { "src": "/yandex_b10fd0bef87d19e4\\.html", "dest": "/yandex_b10fd0bef87d19e4.html" },
