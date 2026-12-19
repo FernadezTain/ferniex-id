@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Управление подпиской Qwant Plus · FernieID</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px 12px;background:radial-gradient(ellipse at 30% 0,#30264b,transparent 58%),#0e131f;color:#f6f7ff;font:15px/1.5 system-ui,sans-serif}
+main,dialog{width:min(100%,486px);background:#1a2131;border:1px solid #ffffff20;border-radius:26px;box-shadow:0 24px 75px #06081370;padding:clamp(16px,5vw,26px);color:inherit}
+header,.row,.card,footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{justify-content:flex-start}img{width:50px}h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-.6px}h2{font-size:16px}
+small,p{font-size:14px;color:#c0c6d9}p{margin:10px 0 15px}
+#badge{margin-left:auto;color:#dcc7ff;background:#9674e52b;border:1px solid #ac87ff54;padding:4px 11px;border-radius:15px;font-size:13px;font-weight:600}
+section{margin-top:20px;border-top:1px solid #ffffff18;padding-top:18px}
+#flag{font-size:13px;color:#b1bdcf}#flag.on{color:#69e0b6}
+button,a{font:inherit;font-weight:600;color:#c9b3ff;cursor:pointer;text-decoration:none}
+button,.login{display:block;width:100%;border:1px solid #ffffff20;background:#ffffff09;color:#f6f7ff;border-radius:18px;padding:11px 12px;text-align:center;font-size:14px}
+.danger{color:#ff9daa;background:#ff617414;border-color:#ff899738}
+button:hover,a:hover{filter:brightness(1.2)}button:disabled{opacity:.55;cursor:default}
+.card{margin-top:12px;padding:15px 12px;border-radius:18px;background:linear-gradient(110deg,#3b355e,#252d43);border:1px solid #ffffff15;flex-wrap:wrap}
+.card small{display:block;font-size:12px;margin-top:3px}.card button{width:auto;padding:8px 12px;background:#1a142244}
+#notice:not(:empty){border-radius:14px;background:#9470ef22;padding:12px;margin:14px 0 0;color:#e3ddff}
+footer{margin-top:20px;font-size:13px;flex-wrap:wrap}dialog{width:min(410px,94%);background:#20283a}dialog::backdrop{background:#050919af;backdrop-filter:blur(5px)}
+dialog h2{font-size:19px}dialog footer{flex-wrap:nowrap}dialog footer button:first-child{width:32%;flex:none}dialog p{text-wrap:pretty}.login{background:#624ab3;margin:10px 0}
+</style>
+</head>
+<body><main>
+<header><img src="/qwant-plus.svg" alt=""><div><h1>Qwant Plus</h1><small>Управление подпиской</small></div><b id="badge" hidden>Демо</b></header>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="login" hidden><h2>Подтвердите аккаунт</h2><p>Откройте эту страницу через бота QwantGram в Telegram, чтобы управлять картами и подпиской.</p>
+<a class="login" href="https://t.me/QwantPlusBot?startapp=manage">Открыть в Telegram</a>
+<a href="?demo=1">Посмотреть демо с тестовой картой</a></section>
+<div id="details" hidden>
+<section><div class="row"><h2>Автопродление</h2><b id="flag"></b></div>
+<p id="period"></p><button id="stop" class="danger">Отменить подписку</button></section>
+<section><h2>Карты для продления</h2><div id="cards"></div>
+<p>Если отвязать карту для продления, автоматические списания прекратятся. Оплаченный срок сохранится.</p></section>
+</div>
+<footer><a href="/qwant-plus.html" id="home">К тарифам</a><a href="/support.html" id="help">Поддержка FernieID</a></footer>
+</main>
+<dialog id="question" aria-labelledby="title" aria-describedby="impact"><h2 id="title"></h2><p id="impact"></p>
+<footer><button id="back" autofocus>Назад</button><button id="accept" class="danger"></button></footer></dialog>
+<script src="/qwant-manage.js"></script></body></html>
