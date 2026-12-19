@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://yookassa.ru https://static.yoomoney.ru/checkout-client/; style-src 'unsafe-inline' https:; connect-src 'self' https:; frame-src https:; img-src 'self' data: https:; font-src https: data:; base-uri 'none'">
+<title>Qwant Plus · Оплата подписки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 12px;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 0,#2c2549,transparent 58%),#0e131f;color:#f6f7ff;font:15px/1.5 system-ui,sans-serif}
+main{width:min(100%,460px);min-width:0;background:#1a2131;border:1px solid #ffffff20;border-radius:26px;box-shadow:0 24px 75px #06081370;padding:clamp(16px,5vw,28px)}
+header{text-align:center}img{width:72px}h1{font-size:26px;letter-spacing:-.7px;margin:6px 0}p{margin:8px 0 18px;color:#c0c6d9}label{display:block;font-weight:600}input,button{font:inherit;color:inherit;width:100%;border-radius:15px;padding:12px 15px;border:1px solid #ffffff24;background:#141a29}input{margin:7px 0 4px}small{display:block;color:#bbc4dc;line-height:1.55}button{cursor:pointer;font-weight:650}button:disabled{opacity:.6;cursor:wait}button:focus-visible,input:focus-visible{outline:2px solid #ad9aff;outline-offset:2px}
+#plans{display:grid;gap:5px;margin:18px 0}#plans button{display:flex;justify-content:space-between;background:#ffffff03;transition:background .18s,border-color .18s}#plans button[aria-pressed=true]{background:#9470ef38;border-color:#a589ff}#plans button span:after{content:'';display:inline-block;width:5px;height:9px;border:solid #c3aaff;border-width:0 2px 2px 0;margin-left:12px;opacity:0;transform:scale(.4) rotate(45deg);transition:.2s}#plans [aria-pressed=true] span:after{opacity:1;transform:rotate(45deg)}
+#pay,#refresh{background:linear-gradient(110deg,#535dd0,#8545bc);border:0;border-radius:24px;margin:12px 0}#widget:not(:empty){background:white;border-radius:18px;overflow:hidden;padding:5px}
+#status:not(:empty){padding:14px;background:#ffffff0b;border-radius:14px;overflow-wrap:anywhere}footer{margin-top:14px;text-align:center;font-size:13px;color:#afb9ce}a{color:#c6aeff}
+</style></head>
+<body><main>
+<header><img src="/qwant-plus.svg" alt=""><h1>Qwant Plus</h1>
+<p>Подписка для QwantGram с возможностью сохранять удалённые сообщения.</p></header>
+<form id="order">
+<label for="account">Telegram ID получателя</label>
+<input id="account" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,17}" maxlength="18" required autocomplete="off" placeholder="Числовой ID">
+<small>Проверьте ID перед оплатой. Подписку получит указанный аккаунт Telegram.</small>
+<div id="plans" role="group" aria-label="Срок подписки"></div>
+<small>Разовый платёж без автопродления. Управлять подпиской можно в настройках QwantGram.</small>
+<button id="pay" disabled>Оплатить</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="widget"></div>
+<button id="refresh" hidden>Проверить статус</button>
+<footer>Оплата через ЮKassa · <a href="/support.html">Поддержка FernieID</a></footer>
+</main><script src="/qwant-plus.js"></script></body></html>
