@@ -30,8 +30,9 @@ dialog h2{font-size:19px}dialog footer{flex-wrap:nowrap}dialog footer button:fir
 <body><main>
 <header><img src="/qwant-plus.svg" alt=""><div><h1>Qwant Plus</h1><small>Управление подпиской</small></div><b id="badge" hidden>Демо</b></header>
 <p id="notice" role="status" aria-live="polite"></p>
-<section id="login" hidden><h2>Подтвердите аккаунт</h2><p>Откройте эту страницу через бота QwantGram в Telegram, чтобы управлять картами и подпиской.</p>
-<a class="login" href="https://t.me/QwantPlusBot?startapp=manage">Открыть в Telegram</a>
+<button id="retry" class="login" hidden>Обновить данные</button>
+<section id="login" hidden><h2>Подтвердите аккаунт</h2><p>Нажмите кнопку ниже и подтвердите запуск мини-приложения Qwant Plus в Telegram. Писать боту не нужно.</p>
+<a class="login" href="https://t.me/QwantPlusBot?startapp=manage">Открыть Qwant Plus в Telegram</a>
 <a href="?demo=1">Посмотреть демо с тестовой картой</a></section>
 <div id="details" hidden>
 <section><div class="row"><h2>Автопродление</h2><b id="flag"></b></div>
@@ -43,4 +44,4 @@ dialog h2{font-size:19px}dialog footer{flex-wrap:nowrap}dialog footer button:fir
 </main>
 <dialog id="question" aria-labelledby="title" aria-describedby="impact"><h2 id="title"></h2><p id="impact"></p>
 <footer><button id="back" autofocus>Назад</button><button id="accept" class="danger"></button></footer></dialog>
-<script src="/qwant-manage.js"></script></body></html>
+<script src="/qwant-manage.js?v=2"></script></body></html>
